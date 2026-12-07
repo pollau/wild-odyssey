@@ -143,7 +143,8 @@ src/
 │   ├── [lang]/index.astro    # Homepage EN/ES (/en, /es)
 │   ├── contact.astro         # Formulaire FR (/contact)
 │   ├── [lang]/contact.astro  # Formulaire EN/ES (/en/contact, /es/contact)
-│   ├── evenements.astro      # Agenda public (/evenements)
+│   ├── events.astro          # Agenda public FR (/events)
+│   ├── [lang]/events.astro   # Agenda public EN/ES (/en/events, /es/events)
 │   └── keystatic/            # Interface CMS (local dev uniquement)
 └── styles/
     ├── global.css            # Variables CSS + reset Tailwind
@@ -168,7 +169,9 @@ public/
 
 - Locale par défaut : **fr** (pas de préfixe URL — `/`)
 - Autres locales : **en** (`/en/`), **es** (`/es/`)
-- La homepage et la page contact sont traduites. L'agenda (`/evenements`) est FR uniquement.
+- Toutes les pages existent dans les trois langues, adresses en anglais (`/schools`, `/universities`, `/events`).
+  Sur l'agenda, seuls les textes de la page sont traduits : chaque événement reste dans sa langue d'origine.
+  L'ancienne adresse `/evenements` redirige vers `/events` (`public/staticwebapp.config.json`).
 - Une page qui n'existe pas dans les trois langues ne doit **pas** passer `alternates` au `Layout` :
   sans cette prop, aucun `hreflang` n'est émis et le sélecteur de langue pointe vers la racine de
   chaque locale au lieu d'une URL qui renverrait un 404.
@@ -189,7 +192,7 @@ public/
 
 ### Comment ça marche
 
-Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keystatic. Le site récupère automatiquement les infos au build via JSON-LD (le markup structuré que ces plateformes exposent pour Google).
+Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keystatic. Si la plateforme refuse la lecture (HelloAsso répond 403), il remplit les « Infos saisies à la main » de l'événement : chaque champ rempli remplace celui lu sur la plateforme. Le site récupère automatiquement les infos au build via JSON-LD (le markup structuré que ces plateformes exposent pour Google).
 
 **`src/content/events.json`** — un seul fichier, liste de toutes les URLs :
 ```json
@@ -216,7 +219,7 @@ Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keyst
 2. Commit sur la branche `qa`
 3. GitHub Actions: npm run build (inclut le scraping)
 4. Azure SWA déploie sur l'environnement nommé « qa » (URL stable)
-5. Lionel vérifie /evenements → active published: true si OK
+5. Lionel vérifie /events → active published: true si OK
 6. PR qa → main → merge → prod
 ```
 
@@ -314,7 +317,7 @@ uniquement à relire le résultat.
 - [x] i18n fr/en/es sur la homepage et la page contact
 - [x] **Formulaire de contact** (`/contact`, fr/en/es) → Azure Function + SMTP Infomaniak
       (honeypot anti-spam, rate limit 5/min/IP, plafonds de longueur, Reply-To sur le prospect)
-- [x] Page agenda avec scraping automatique JSON-LD (`/evenements`)
+- [x] Page agenda avec scraping automatique JSON-LD (`/events`, fr/en/es)
 - [x] Header responsive (desktop + mobile burger) avec logo et wordmark
 - [x] **SEO** : titres + meta descriptions par page et par langue, `canonical`, `hreflang`
       (fr/en/es + x-default), JSON-LD Organization, sitemap, `robots.txt`

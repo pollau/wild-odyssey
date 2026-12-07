@@ -1,9 +1,35 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import eventsData from "../content/events.json";
-import cacheData from "../content/events-cache.json";
+// Page agenda (/events, /en/events, /es/events). Les textes de la page sont
+// traduits ; chaque evenement, lui, reste dans la langue ou il a ete publie.
+import Layout from "../../layouts/Layout.astro";
+import RichText from "../RichText.astro";
+import eventsData from "../../content/events.json";
+import cacheData from "../../content/events-cache.json";
+import { plainText } from "../../i18n/richText";
+import { t } from "../../i18n/ui";
 
-type EventEntry = { externalUrl: string; published: boolean };
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const prefix = lang === "fr" ? "" : `/${lang}`;
+const locale = ({ fr: "fr-FR", en: "en-US", es: "es-ES" } as Record<string, string>)[lang] ?? "fr-FR";
+
+// Les plateformes donnent souvent l heure en UTC. Sans fuseau explicite, le
+// site afficherait l heure du serveur de build (UTC sur GitHub Actions), soit
+// une heure de moins qu a Paris ou Barcelone.
+const TZ = "Europe/Paris";
+
+type Manual = {
+  name?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  city?: string | null;
+  description?: string | null;
+  image?: string | null;
+};
+type EventEntry = { externalUrl: string; published: boolean; manual?: Manual };
 type CacheEntry = {
   name?: string | null;
   startDate?: string | null;
@@ -15,45 +41,14 @@ type CacheEntry = {
   image?: string | null;
 };
 
-const cache = cacheData as Record<string, CacheEntry>;
-const allEvents = (eventsData.list as EventEntry[]) ?? [];
-
-const events = allEvents
-  .filter((e) => e.published)
-  .map((e) => ({ externalUrl: e.externalUrl, ...(cache[e.externalUrl] ?? {}) }))
-  .sort((a, b) => {
-    if (!a.startDate && !b.startDate) return 0;
-    if (!a.startDate) return 1;
-    if (!b.startDate) return -1;
-    return a.startDate.localeCompare(b.startDate);
-  });
-
-// Les plateformes donnent souvent l heure en UTC. Sans fuseau explicite, le
-// site afficherait l heure du serveur de build (UTC sur GitHub Actions), soit
-// une heure de moins qu a Paris ou Barcelone.
-const TZ = "Europe/Paris";
-
-function formatDay(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", timeZone: TZ });
-}
-
-function formatMonthYear(iso: string | null | undefined): string {
-  if (!iso) return "Date à confirmer";
-  return new Date(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: TZ });
-}
-
-function formatTimeRange(startIso: string | null | undefined, endIso: string | null | undefined): string | null {
-  if (!startIso) return null;
-  try {
-    const fmt = (iso: string) =>
-      new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).replace(":", "h");
-    const start = fmt(startIso);
-    const end = endIso ? fmt(endIso) : null;
-    return end && end !== start ? `${start} – ${end}` : start;
-  } catch {
-    return null;
-  }
+// Keystatic enregistre une date saisie a la main sans fuseau
+// ("2026-12-29T13:00") : c est une heure de Paris, convertie ici en instant.
+function parisVersIso(local: string | null | undefined): string | null {
+  if (!local) return null;
+  const commeUtc = new Date(`${local}Z`);
+  if (Number.isNaN(commeUtc.getTime())) return null;
+  const vu = (tz: string) => new Date(commeUtc.toLocaleString("en-US", { timeZone: tz })).getTime();
+  return new Date(commeUtc.getTime() - (vu(TZ) - vu("UTC"))).toISOString();
 }
 
 function formatLocation(city: string | null | undefined, country: string | null | undefined): string | null {
@@ -61,11 +56,60 @@ function formatLocation(city: string | null | undefined, country: string | null 
   let countryLabel = country ?? null;
   if (countryLabel && countryLabel.length === 2) {
     try {
-      countryLabel = new Intl.DisplayNames(["fr"], { type: "region" }).of(countryLabel) ?? countryLabel;
+      countryLabel = new Intl.DisplayNames([lang], { type: "region" }).of(countryLabel) ?? countryLabel;
     } catch {}
   }
   if (city && countryLabel) return `${city}, ${countryLabel}`;
   return city ?? countryLabel ?? null;
+}
+
+const cache = cacheData as Record<string, CacheEntry>;
+const allEvents = (eventsData.list as EventEntry[]) ?? [];
+
+// Un champ saisi a la main dans Keystatic remplace celui lu sur la plateforme.
+const events = allEvents
+  .filter((e) => e.published)
+  .map((e) => {
+    const lu = cache[e.externalUrl] ?? {};
+    const m = e.manual ?? {};
+    return {
+      externalUrl: e.externalUrl,
+      name: m.name || lu.name,
+      startDate: parisVersIso(m.startDate) ?? lu.startDate,
+      endDate: parisVersIso(m.endDate) ?? lu.endDate,
+      location: m.city || formatLocation(lu.city, lu.country),
+      description: m.description || lu.description,
+      image: m.image || lu.image,
+    };
+  })
+  .sort((a, b) => {
+    if (!a.startDate && !b.startDate) return 0;
+    if (!a.startDate) return 1;
+    if (!b.startDate) return -1;
+    return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  });
+
+function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", timeZone: TZ });
+}
+
+function formatMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale, { month: "short", timeZone: TZ });
+}
+
+function formatMonthYear(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: TZ });
+}
+
+function formatTimeRange(startIso: string | null | undefined, endIso: string | null | undefined): string | null {
+  if (!startIso) return null;
+  const fmt = (iso: string) => {
+    const heure = new Date(iso).toLocaleTimeString(locale, { hour: lang === "en" ? "numeric" : "2-digit", minute: "2-digit", timeZone: TZ });
+    return lang === "fr" ? heure.replace(":", "h") : heure;
+  };
+  const start = fmt(startIso);
+  const end = endIso ? fmt(endIso) : null;
+  return end && end !== start ? `${start} – ${end}` : start;
 }
 
 function getSource(url: string): string {
@@ -74,6 +118,7 @@ function getSource(url: string): string {
     if (host.startsWith("eventbrite.")) return "Eventbrite";
     if (host === "billetweb.fr") return "BilletWeb";
     if (host === "meetup.com") return "Meetup";
+    if (host === "helloasso.com") return "HelloAsso";
     return host;
   } catch {
     return "";
@@ -81,20 +126,20 @@ function getSource(url: string): string {
 }
 ---
 
-<Layout title="Agenda">
+<Layout title={plainText(t(lang, "seo.events.title"))} alternates>
   <main class="pt-[64px] lg:pt-[80px] min-h-screen bg-white">
 
     <!-- Hero -->
     <section class="bg-[#f7fbfe] border-b border-[#e5edf4] py-10 lg:py-14">
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
         <p class="text-[13px] font-semibold tracking-widest uppercase text-[#0698c0] mb-2">
-          Prochains événements
+          <RichText text={t(lang, "events.eyebrow")} />
         </p>
         <h1 class="text-[28px] lg:text-[38px] font-semibold text-[#1e3676] leading-tight">
-          L'Agenda Wild Odyssey
+          <RichText text={t(lang, "events.title")} />
         </h1>
         <p class="mt-3 text-[15px] lg:text-[17px] text-gray-500 max-w-xl">
-          Rejoignez-nous pour nos prochains ateliers ouverts au public.
+          <RichText text={t(lang, "events.subtitle")} />
         </p>
       </div>
     </section>
@@ -105,9 +150,9 @@ function getSource(url: string): string {
 
         {events.length === 0 ? (
           <div class="text-center py-20">
-            <p class="text-[17px] text-gray-400 font-medium">Aucun événement à venir pour le moment.</p>
+            <p class="text-[17px] text-gray-400 font-medium"><RichText text={t(lang, "events.emptyTitle")} /></p>
             <p class="text-[14px] text-gray-400 mt-2">
-              Revenez bientôt ou <a href="/contact" class="text-[#f05600] hover:underline">contactez-nous</a>.
+              <RichText text={t(lang, "events.emptyBody")} /> <a href={`${prefix}/contact`} class="text-[#f05600] hover:underline"><RichText text={t(lang, "events.emptyLink")} /></a>.
             </p>
           </div>
         ) : (
@@ -141,17 +186,17 @@ function getSource(url: string): string {
                       <div class="flex flex-col items-center justify-center bg-[#f05600] text-white rounded-lg w-12 h-12 shrink-0">
                         <span class="text-[18px] font-bold leading-none">{formatDay(event.startDate)}</span>
                         <span class="text-[9px] font-semibold uppercase leading-none mt-0.5 opacity-90">
-                          {new Date(event.startDate).toLocaleDateString("fr-FR", { month: "short", timeZone: TZ })}
+                          {formatMonth(event.startDate)}
                         </span>
                       </div>
                     ) : (
                       <div class="flex items-center justify-center bg-gray-100 text-gray-400 rounded-lg w-12 h-12 shrink-0 text-[10px] font-medium text-center leading-tight px-1">
-                        Date à conf.
+                        <RichText text={t(lang, "events.dateTbcShort")} />
                       </div>
                     )}
                     <div>
                       <p class="text-[15px] font-semibold text-gray-900 leading-snug">
-                        {formatMonthYear(event.startDate)}
+                        {event.startDate ? formatMonthYear(event.startDate) : <RichText text={t(lang, "events.dateTbc")} />}
                       </p>
                       {formatTimeRange(event.startDate, event.endDate) && (
                         <p class="text-[13px] text-gray-400 mt-0.5">
@@ -174,13 +219,13 @@ function getSource(url: string): string {
                   </div>
 
                   <!-- Location -->
-                  {formatLocation(event.city, event.country) && (
+                  {event.location && (
                     <span class="flex items-center gap-1.5 text-[13px] text-gray-500">
                       <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
-                      {formatLocation(event.city, event.country)}
+                      {event.location}
                     </span>
                   )}
 
@@ -192,10 +237,10 @@ function getSource(url: string): string {
                       rel="noopener noreferrer"
                       class="block w-full text-center bg-[#f05600] text-white text-[14px] font-semibold py-2.5 rounded-[7px] hover:bg-orange-700 transition-colors"
                     >
-                      S'inscrire
+                      <RichText text={t(lang, "events.register")} />
                     </a>
                     <p class="text-center text-[11px] text-gray-400">
-                      via {getSource(event.externalUrl)}
+                      <RichText text={t(lang, "events.via")} /> {getSource(event.externalUrl)}
                     </p>
                   </div>
 
@@ -208,16 +253,16 @@ function getSource(url: string): string {
         <!-- Custom sessions CTA -->
         <div class="mt-16 bg-[#f7fbfe] border border-[#e5edf4] rounded-xl p-8 lg:p-10 text-center">
           <h3 class="text-[20px] lg:text-[24px] font-semibold text-[#1e3676] mb-3">
-            Vous êtes une entreprise ou un groupe ?
+            <RichText text={t(lang, "events.ctaTitle")} />
           </h3>
           <p class="text-[15px] text-gray-500 mb-6 max-w-lg mx-auto">
-            La plupart de nos interventions se font sur mesure et en privé. Contactez-nous pour organiser votre session.
+            <RichText text={t(lang, "events.ctaBody")} />
           </p>
           <a
-            href="/contact"
+            href={`${prefix}/contact`}
             class="inline-flex items-center justify-center bg-[#f05600] text-white text-[15px] font-semibold px-8 h-[46px] rounded-[7px] hover:bg-orange-700 transition-colors"
           >
-            Demander un devis
+            <RichText text={t(lang, "events.ctaBtn")} />
           </a>
         </div>
 

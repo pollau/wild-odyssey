@@ -9,14 +9,13 @@ const prefix = lang === "fr" ? "" : `/${lang}`;
 // Les onglets du site. L accueil est la page entreprises : son lien pointe
 // donc sur la racine, comme le logo, mais il est nomme, pour qu on voie qu il
 // existe plusieurs versions et comment revenir aux autres. L onglet Education
-// regroupe les deux pages du monde de l enseignement. La page evenements
-// n existe qu en francais : son lien est le meme dans toutes les langues.
+// regroupe les deux pages du monde de l enseignement.
 const accueil = { href: `${prefix}/`, cle: "nav.home" as const };
 const education = [
-  { href: `${prefix}/ecoles`, cle: "nav.schools" as const },
-  { href: `${prefix}/universites`, cle: "nav.higherEd" as const },
+  { href: `${prefix}/schools`, cle: "nav.schools" as const },
+  { href: `${prefix}/universities`, cle: "nav.higherEd" as const },
 ];
-const evenements = { href: "/evenements", cle: "nav.events" as const };
+const evenements = { href: `${prefix}/events`, cle: "nav.events" as const };
 
 // Page courante, pour souligner le public ou l on se trouve. On compare les
 // chemins sans leur barre finale, qu Astro ajoute ou non selon la route.

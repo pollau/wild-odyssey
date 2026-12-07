@@ -49,7 +49,7 @@ const homepage = defineCollection({
 });
 
 // Pages par public de l'onglet Education : enseignement superieur
-// (/universites) et ecoles (/ecoles). Chacune a son hero et ses propres
+// (/universities) et ecoles (/schools). Chacune a son hero et ses propres
 // cartes, sous la meme forme que la home. Les definitions sont des fabriques
 // instanciees une fois par page, plutot que recopiees.
 const audienceIntro = () => defineCollection({

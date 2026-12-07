@@ -79,8 +79,11 @@ function ogMeta(html, prop) {
     ?? null;
 }
 
-for (const { externalUrl } of events) {
+for (const { externalUrl, manual } of events) {
   if (!externalUrl || cache[externalUrl]) continue;
+  // Titre et date saisis a la main dans Keystatic : rien a lire. Evite aussi
+  // de redemander a chaque build une page qui refuse le site (HelloAsso).
+  if (manual?.name && manual?.startDate) continue;
 
   console.log(`Scraping: ${externalUrl}`);
 

@@ -11,6 +11,11 @@
     },
     "routes": [
         {
+            "route": "/evenements*",
+            "redirect": "/events/",
+            "statusCode": 301
+        },
+        {
             "route": "/keystatic/*",
             "rewrite": "/keystatic/index.html"
         }

@@ -83,7 +83,7 @@ const parLangue = <T extends Parameters<typeof fields.object>[0]>(
  *  menu (navigation) refuse alors 'schools-reasons' comme section inconnue. */
 const entree = <K extends string, V>(cle: K, valeur: V) => ({ [cle]: valeur }) as Record<K, V>;
 
-/** Les pages Ecoles (/ecoles) et Enseignement superieur (/universites) ont la
+/** Les pages Ecoles (/schools) et Enseignement superieur (/universities) ont la
  *  meme forme et chacune ses propres textes. Une seule fabrique les decrit,
  *  pour qu'un champ ajoute a l'une le soit aussi a l'autre. La cle est le nom
  *  technique de la page, celui des dossiers de src/content. Les cartes ont
@@ -246,7 +246,7 @@ export default config({
             // partagent vraiment : la ranger sous l'une d'elles laissait
             // croire qu'on n'y touchait que celle-la.
             'Les trois pages': ['statsSection'],
-            'Événements': ['events'],
+            'Événements': ['events', 'eventsPageSection'],
             'Page de contact': ['contactSection'],
             'Tout le site': ['footerSection', 'seoSection', 'helpSection'],
         },
@@ -312,6 +312,7 @@ export default config({
                     universityDescription: champDescriptionSeo('Enseignement supérieur, description', 'Pour la page enseignement supérieur.'),
                     schoolsTitle: champTitreSeo('Écoles, titre', 'Pour la page écoles.'),
                     schoolsDescription: champDescriptionSeo('Écoles, description', 'Pour la page écoles.'),
+                    eventsTitle: champTitreSeo('Événements, titre', 'Pour la page événements.'),
                     siteDescription: champDescriptionSeo('Description generale du site', "Sert de repli pour une page qui n'a pas sa propre description."),
                     organization: fields.text({
                     label: "Description de l'organisation",
@@ -343,14 +344,50 @@ export default config({
             schema: {
                 list: fields.array(
                     fields.object({
-                        externalUrl: fields.url({ label: "🔗 Lien de l'événement (Eventbrite, BilletWeb, Meetup…)" }),
+                        externalUrl: fields.url({ label: "🔗 Lien de l'événement (Eventbrite, BilletWeb, Meetup, HelloAsso…)" }),
                         published:   fields.checkbox({ label: '✅ Publié sur le site', defaultValue: false }),
+                        // Certaines plateformes (HelloAsso) refusent que le site lise
+                        // l'evenement : ces champs prennent alors le relais. Ils
+                        // servent aussi a corriger une info mal lue.
+                        manual: fields.object({
+                            name:        fields.text({ label: 'Titre' }),
+                            startDate:   fields.datetime({ label: 'Début', description: 'Heure de Paris.' }),
+                            endDate:     fields.datetime({ label: 'Fin', description: 'Heure de Paris.' }),
+                            city:        fields.text({ label: 'Lieu', description: "Affiché tel quel sous la description." }),
+                            description: fields.text({ label: 'Description', multiline: true }),
+                            image:       fields.url({ label: "Adresse de l'image", description: "Sur la page de l'événement, clic droit sur l'image puis « Copier l'adresse de l'image »." }),
+                        }, {
+                            label: '✍️ Infos saisies à la main',
+                            description: "À remplir seulement si la fiche du site est incomplète, par exemple pour un événement HelloAsso. Un champ rempli ici remplace celui lu sur la plateforme.",
+                        }),
                     }),
                     {
                         label: 'Événements',
-                        itemLabel: (props) => props.fields.externalUrl.value || 'Nouvel événement',
+                        itemLabel: (props) => props.fields.manual.fields.name.value || props.fields.externalUrl.value || 'Nouvel événement',
                     }
                 ),
+            },
+        }),
+        eventsPageSection: singleton({
+            label: '📝 Textes de la page',
+            path: 'src/content/ui/events-page',
+            format: { data: 'json' },
+            schema: {
+                ...parLangue('Les textes de la page événements', () => ({
+                    eyebrow: champLigne('Petit titre', 'Au dessus du titre de la page.'),
+                    title: champLigne('Titre de la page'),
+                    subtitle: champMultiligne('Phrase sous le titre'),
+                    emptyTitle: champLigne('Message quand aucun événement', "Affiché quand aucun événement n'est publié."),
+                    emptyBody: champLigne('Suite de ce message', 'Suivie du lien vers la page de contact.'),
+                    emptyLink: champLigne('Lien vers la page de contact', 'À la fin de ce message.'),
+                    dateTbc: champLigne('Date inconnue', "À la place de la date, quand elle n'est pas connue."),
+                    dateTbcShort: champLigne('Date inconnue, version courte', 'Dans la petite case de la date.'),
+                    register: champLigne("Bouton d'inscription", 'Sur chaque événement.'),
+                    via: champLigne('Mot avant le nom de la plateforme', 'Sous le bouton, par exemple « via BilletWeb ».'),
+                    ctaTitle: champLigne('Bloc du bas, titre'),
+                    ctaBody: champMultiligne('Bloc du bas, texte'),
+                    ctaBtn: champLigne('Bloc du bas, bouton', 'Il mène à la page de contact.'),
+                })),
             },
         }),
         // Section "Chiffres" de l'accueil. Les libelles vivent dans
@@ -399,9 +436,9 @@ export default config({
                     headerCta: champLigne('Bouton du bandeau du haut', "Le bouton orange en haut a droite, sur toutes les pages."),
                     headerHome: champLigne("Lien vers la page d'accueil", "Le premier lien à droite du logo, sur toutes les pages. Il mène à l'accueil, la page destinée aux entreprises."),
                     headerEducation: champLigne('Onglet Éducation', "Le second onglet à droite du logo, sur toutes les pages. Il ouvre un menu vers les pages écoles et enseignement supérieur."),
-                    headerSchools: champLigne('Lien vers la page écoles', "Premier lien du menu Éducation. Il mène à /ecoles."),
-                    headerHigherEd: champLigne('Lien vers la page enseignement supérieur', "Second lien du menu Éducation. Il mène à /universites."),
-                    headerEvents: champLigne('Lien vers la page événements', "Le dernier onglet à droite du logo, sur toutes les pages. Il mène à /evenements."),
+                    headerSchools: champLigne('Lien vers la page écoles', "Premier lien du menu Éducation. Il mène à /schools."),
+                    headerHigherEd: champLigne('Lien vers la page enseignement supérieur', "Second lien du menu Éducation. Il mène à /universities."),
+                    headerEvents: champLigne('Lien vers la page événements', "Le dernier onglet à droite du logo, sur toutes les pages. Il mène à /events."),
                     heading: champLigne('Titre'),
                     ctaBody: champMultiligne('Phrases sous le titre'),
                     ctaBtn: champLigne('Texte du bouton'),

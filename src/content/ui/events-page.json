@@ -1,0 +1,47 @@
+{
+  "fr": {
+    "eyebrow": "Prochains événements",
+    "title": "L'Agenda Wild Odyssey",
+    "subtitle": "Rejoignez-nous pour nos prochains ateliers ouverts au public.",
+    "emptyTitle": "Aucun événement à venir pour le moment.",
+    "emptyBody": "Revenez bientôt ou",
+    "emptyLink": "contactez-nous",
+    "dateTbc": "Date à confirmer",
+    "dateTbcShort": "Date à conf.",
+    "register": "S'inscrire",
+    "via": "via",
+    "ctaTitle": "Vous êtes une entreprise ou un groupe ?",
+    "ctaBody": "La plupart de nos interventions se font sur mesure et en privé. Contactez-nous pour organiser votre session.",
+    "ctaBtn": "Demander un devis"
+  },
+  "en": {
+    "eyebrow": "Prochains événements",
+    "title": "L'Agenda Wild Odyssey",
+    "subtitle": "Rejoignez-nous pour nos prochains ateliers ouverts au public.",
+    "emptyTitle": "Aucun événement à venir pour le moment.",
+    "emptyBody": "Revenez bientôt ou",
+    "emptyLink": "contactez-nous",
+    "dateTbc": "Date à confirmer",
+    "dateTbcShort": "Date à conf.",
+    "register": "S'inscrire",
+    "via": "via",
+    "ctaTitle": "Vous êtes une entreprise ou un groupe ?",
+    "ctaBody": "La plupart de nos interventions se font sur mesure et en privé. Contactez-nous pour organiser votre session.",
+    "ctaBtn": "Demander un devis"
+  },
+  "es": {
+    "eyebrow": "Prochains événements",
+    "title": "L'Agenda Wild Odyssey",
+    "subtitle": "Rejoignez-nous pour nos prochains ateliers ouverts au public.",
+    "emptyTitle": "Aucun événement à venir pour le moment.",
+    "emptyBody": "Revenez bientôt ou",
+    "emptyLink": "contactez-nous",
+    "dateTbc": "Date à confirmer",
+    "dateTbcShort": "Date à conf.",
+    "register": "S'inscrire",
+    "via": "via",
+    "ctaTitle": "Vous êtes une entreprise ou un groupe ?",
+    "ctaBody": "La plupart de nos interventions se font sur mesure et en privé. Contactez-nous pour organiser votre session.",
+    "ctaBtn": "Demander un devis"
+  }
+}

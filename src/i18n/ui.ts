@@ -4,6 +4,7 @@
 import footerUi from "../content/ui/footer.json";
 import seoUi from "../content/ui/seo.json";
 import contactUi from "../content/ui/contact.json";
+import eventsPageUi from "../content/ui/events-page.json";
 
 // Les JSON pilotes par Keystatic sont groupes par langue : on lit
 // fichier[langue][cle]. Les deux niveaux peuvent manquer, Keystatic
@@ -30,6 +31,7 @@ export const ui = {
     "seo.university.description": lang(seoUi, "fr", "universityDescription"),
     "seo.schools.title": lang(seoUi, "fr", "schoolsTitle"),
     "seo.schools.description": lang(seoUi, "fr", "schoolsDescription"),
+    "seo.events.title": lang(seoUi, "fr", "eventsTitle"),
 
     "nav.home": lang(footerUi, "fr", "headerHome"),
     "nav.education": lang(footerUi, "fr", "headerEducation"),
@@ -57,6 +59,20 @@ export const ui = {
     "contact.error429": lang(contactUi, "fr", "error429"),
     "contact.error500": lang(contactUi, "fr", "error500"),
     "contact.errorNetwork": lang(contactUi, "fr", "errorNetwork"),
+
+    "events.eyebrow": lang(eventsPageUi, "fr", "eyebrow"),
+    "events.title": lang(eventsPageUi, "fr", "title"),
+    "events.subtitle": lang(eventsPageUi, "fr", "subtitle"),
+    "events.emptyTitle": lang(eventsPageUi, "fr", "emptyTitle"),
+    "events.emptyBody": lang(eventsPageUi, "fr", "emptyBody"),
+    "events.emptyLink": lang(eventsPageUi, "fr", "emptyLink"),
+    "events.dateTbc": lang(eventsPageUi, "fr", "dateTbc"),
+    "events.dateTbcShort": lang(eventsPageUi, "fr", "dateTbcShort"),
+    "events.register": lang(eventsPageUi, "fr", "register"),
+    "events.via": lang(eventsPageUi, "fr", "via"),
+    "events.ctaTitle": lang(eventsPageUi, "fr", "ctaTitle"),
+    "events.ctaBody": lang(eventsPageUi, "fr", "ctaBody"),
+    "events.ctaBtn": lang(eventsPageUi, "fr", "ctaBtn"),
   },
   en: {
 
@@ -75,6 +91,7 @@ export const ui = {
     "seo.university.description": lang(seoUi, "en", "universityDescription"),
     "seo.schools.title": lang(seoUi, "en", "schoolsTitle"),
     "seo.schools.description": lang(seoUi, "en", "schoolsDescription"),
+    "seo.events.title": lang(seoUi, "en", "eventsTitle"),
 
     "nav.home": lang(footerUi, "en", "headerHome"),
     "nav.education": lang(footerUi, "en", "headerEducation"),
@@ -102,6 +119,20 @@ export const ui = {
     "contact.error429": lang(contactUi, "en", "error429"),
     "contact.error500": lang(contactUi, "en", "error500"),
     "contact.errorNetwork": lang(contactUi, "en", "errorNetwork"),
+
+    "events.eyebrow": lang(eventsPageUi, "en", "eyebrow"),
+    "events.title": lang(eventsPageUi, "en", "title"),
+    "events.subtitle": lang(eventsPageUi, "en", "subtitle"),
+    "events.emptyTitle": lang(eventsPageUi, "en", "emptyTitle"),
+    "events.emptyBody": lang(eventsPageUi, "en", "emptyBody"),
+    "events.emptyLink": lang(eventsPageUi, "en", "emptyLink"),
+    "events.dateTbc": lang(eventsPageUi, "en", "dateTbc"),
+    "events.dateTbcShort": lang(eventsPageUi, "en", "dateTbcShort"),
+    "events.register": lang(eventsPageUi, "en", "register"),
+    "events.via": lang(eventsPageUi, "en", "via"),
+    "events.ctaTitle": lang(eventsPageUi, "en", "ctaTitle"),
+    "events.ctaBody": lang(eventsPageUi, "en", "ctaBody"),
+    "events.ctaBtn": lang(eventsPageUi, "en", "ctaBtn"),
   },
   es: {
 
@@ -120,6 +151,7 @@ export const ui = {
     "seo.university.description": lang(seoUi, "es", "universityDescription"),
     "seo.schools.title": lang(seoUi, "es", "schoolsTitle"),
     "seo.schools.description": lang(seoUi, "es", "schoolsDescription"),
+    "seo.events.title": lang(seoUi, "es", "eventsTitle"),
 
     "nav.home": lang(footerUi, "es", "headerHome"),
     "nav.education": lang(footerUi, "es", "headerEducation"),
@@ -147,6 +179,20 @@ export const ui = {
     "contact.error429": lang(contactUi, "es", "error429"),
     "contact.error500": lang(contactUi, "es", "error500"),
     "contact.errorNetwork": lang(contactUi, "es", "errorNetwork"),
+
+    "events.eyebrow": lang(eventsPageUi, "es", "eyebrow"),
+    "events.title": lang(eventsPageUi, "es", "title"),
+    "events.subtitle": lang(eventsPageUi, "es", "subtitle"),
+    "events.emptyTitle": lang(eventsPageUi, "es", "emptyTitle"),
+    "events.emptyBody": lang(eventsPageUi, "es", "emptyBody"),
+    "events.emptyLink": lang(eventsPageUi, "es", "emptyLink"),
+    "events.dateTbc": lang(eventsPageUi, "es", "dateTbc"),
+    "events.dateTbcShort": lang(eventsPageUi, "es", "dateTbcShort"),
+    "events.register": lang(eventsPageUi, "es", "register"),
+    "events.via": lang(eventsPageUi, "es", "via"),
+    "events.ctaTitle": lang(eventsPageUi, "es", "ctaTitle"),
+    "events.ctaBody": lang(eventsPageUi, "es", "ctaBody"),
+    "events.ctaBtn": lang(eventsPageUi, "es", "ctaBtn"),
   },
 } as const;
 
