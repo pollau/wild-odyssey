@@ -6,15 +6,17 @@ import { t } from "../i18n/ui";
 const lang = Astro.currentLocale || "fr";
 const prefix = lang === "fr" ? "" : `/${lang}`;
 
-// Les publics du site. L accueil est la page entreprises : son lien pointe
+// Les onglets du site. L accueil est la page entreprises : son lien pointe
 // donc sur la racine, comme le logo, mais il est nomme, pour qu on voie qu il
 // existe plusieurs versions et comment revenir aux autres. L onglet Education
-// regroupe les deux pages du monde de l enseignement.
+// regroupe les deux pages du monde de l enseignement. La page evenements
+// n existe qu en francais : son lien est le meme dans toutes les langues.
 const accueil = { href: `${prefix}/`, cle: "nav.home" as const };
 const education = [
   { href: `${prefix}/ecoles`, cle: "nav.schools" as const },
   { href: `${prefix}/universites`, cle: "nav.higherEd" as const },
 ];
+const evenements = { href: "/evenements", cle: "nav.events" as const };
 
 // Page courante, pour souligner le public ou l on se trouve. On compare les
 // chemins sans leur barre finale, qu Astro ajoute ou non selon la route.
@@ -26,7 +28,7 @@ const dansEducation = education.some((p) => estCourant(p.href));
 // dorment : sans cela l onglet actif serait plus haut que les autres, sa
 // bordure poussant son texte vers le haut.
 const onglet = (actif: boolean) => [
-  "text-[15px] lg:text-[16px] font-semibold whitespace-nowrap transition-colors border-b-2 pb-0.5",
+  "text-[16px] font-semibold whitespace-nowrap transition-colors border-b-2 pb-0.5",
   actif ? "text-[#f05600] border-[#f05600]" : "text-black border-transparent hover:text-[#f05600]",
 ];
 const lienMobile = (actif: boolean) => [
@@ -44,10 +46,11 @@ const lienMobile = (actif: boolean) => [
         <img src="/assets/images/brand/logo-text.png" alt="Wild Odyssey" class="h-[15px] lg:h-[18px] w-auto mt-[3px] lg:mt-1" />
       </a>
 
-      <!-- Onglets de public, centres dans l espace laisse entre le logo et les
+      <!-- Onglets, centres dans l espace laisse entre le logo et les
            utilitaires. Le decalage vertical aligne le texte sur le mot
-           Wild Odyssey. -->
-      <nav class="hidden md:flex flex-1 items-center justify-center gap-6 lg:gap-10 translate-y-[4px]" aria-label="Nos publics">
+           Wild Odyssey. Sous 1024 px, trois onglets et les utilitaires ne
+           tiennent pas sur une ligne : le menu burger prend le relais. -->
+      <nav class="hidden lg:flex flex-1 items-center justify-center gap-10 translate-y-[4px]" aria-label="Navigation principale">
         <a href={accueil.href} aria-current={estCourant(accueil.href) ? "page" : undefined} class:list={onglet(estCourant(accueil.href))}>
           <RichText text={t(lang, accueil.cle)} />
         </a>
@@ -81,10 +84,14 @@ const lienMobile = (actif: boolean) => [
             </ul>
           </div>
         </div>
+
+        <a href={evenements.href} aria-current={estCourant(evenements.href) ? "page" : undefined} class:list={onglet(estCourant(evenements.href))}>
+          <RichText text={t(lang, evenements.cle)} />
+        </a>
       </nav>
 
       <!-- Utilitaires, groupes a droite -->
-      <div class="hidden md:flex items-center gap-8 lg:gap-10 shrink-0">
+      <div class="hidden lg:flex items-center gap-10 shrink-0">
 
         <!-- Language picker -->
         <div class="border border-[#f05600] rounded-full px-3 py-1.5 bg-[rgba(240,86,0,0.15)] flex items-center gap-2">
@@ -94,14 +101,14 @@ const lienMobile = (actif: boolean) => [
         <!-- CTA -->
         <a
           href={`${prefix}/contact`}
-          class="bg-[#f05600] text-white text-[15px] lg:text-[16px] font-semibold px-6 h-[44px] lg:h-[50px] flex items-center justify-center rounded-[7px] hover:bg-orange-700 transition-colors whitespace-nowrap"
+          class="bg-[#f05600] text-white text-[16px] font-semibold px-6 h-[50px] flex items-center justify-center rounded-[7px] hover:bg-orange-700 transition-colors whitespace-nowrap"
         >
           <RichText text={t(lang, "nav.cta")} />
         </a>
       </div>
 
       <!-- Mobile burger -->
-      <button id="mobile-menu-btn" class="md:hidden p-2 text-black" aria-label="Menu">
+      <button id="mobile-menu-btn" class="lg:hidden p-2 text-black" aria-label="Menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
@@ -109,9 +116,9 @@ const lienMobile = (actif: boolean) => [
     </div>
   </div>
 
-  <!-- Mobile menu : pas de survol sur un telephone, les deux pages de
-       l onglet Education sont donc affichees directement sous son nom. -->
-  <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-[#d9d9d9] px-6 py-4 space-y-4">
+  <!-- Menu burger (telephone et tablette) : pas de survol au doigt, les
+       deux pages de l onglet Education sont donc affichees sous son nom. -->
+  <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-[#d9d9d9] px-6 py-4 space-y-4">
     <LanguagePicker />
     <a href={accueil.href} aria-current={estCourant(accueil.href) ? "page" : undefined} class:list={lienMobile(estCourant(accueil.href))}>
       <RichText text={t(lang, accueil.cle)} />
@@ -128,6 +135,9 @@ const lienMobile = (actif: boolean) => [
         ))}
       </div>
     </div>
+    <a href={evenements.href} aria-current={estCourant(evenements.href) ? "page" : undefined} class:list={lienMobile(estCourant(evenements.href))}>
+      <RichText text={t(lang, evenements.cle)} />
+    </a>
     <a href={`${prefix}/contact`} class="block w-full bg-[#f05600] text-white text-center font-semibold py-3 rounded-[7px]"><RichText text={t(lang, "nav.cta")} /></a>
   </div>
 </header>

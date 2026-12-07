@@ -8,7 +8,8 @@
     "headerHome": "Accueil",
     "headerEducation": "Éducation",
     "headerSchools": "Écoles",
-    "headerHigherEd": "Enseignement supérieur"
+    "headerHigherEd": "Enseignement supérieur",
+    "headerEvents": "Événements"
   },
   "en": {
     "headerCta": "Contact me",
@@ -19,7 +20,8 @@
     "headerHome": "Home",
     "headerEducation": "Éducation",
     "headerSchools": "Écoles",
-    "headerHigherEd": "Enseignement supérieur"
+    "headerHigherEd": "Enseignement supérieur",
+    "headerEvents": "Events"
   },
   "es": {
     "headerCta": "Contacto",
@@ -30,7 +32,8 @@
     "headerHome": "Inicio",
     "headerEducation": "Éducation",
     "headerSchools": "Écoles",
-    "headerHigherEd": "Enseignement supérieur"
+    "headerHigherEd": "Enseignement supérieur",
+    "headerEvents": "Eventos"
   },
   "contactEmail": "lionel.raybaud@wildodyssey.org"
 }

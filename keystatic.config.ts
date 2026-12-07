@@ -401,6 +401,7 @@ export default config({
                     headerEducation: champLigne('Onglet Éducation', "Le second onglet à droite du logo, sur toutes les pages. Il ouvre un menu vers les pages écoles et enseignement supérieur."),
                     headerSchools: champLigne('Lien vers la page écoles', "Premier lien du menu Éducation. Il mène à /ecoles."),
                     headerHigherEd: champLigne('Lien vers la page enseignement supérieur', "Second lien du menu Éducation. Il mène à /universites."),
+                    headerEvents: champLigne('Lien vers la page événements', "Le dernier onglet à droite du logo, sur toutes les pages. Il mène à /evenements."),
                     heading: champLigne('Titre'),
                     ctaBody: champMultiligne('Phrases sous le titre'),
                     ctaBtn: champLigne('Texte du bouton'),

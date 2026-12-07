@@ -28,25 +28,26 @@ const events = allEvents
     return a.startDate.localeCompare(b.startDate);
   });
 
+// Les plateformes donnent souvent l heure en UTC. Sans fuseau explicite, le
+// site afficherait l heure du serveur de build (UTC sur GitHub Actions), soit
+// une heure de moins qu a Paris ou Barcelone.
+const TZ = "Europe/Paris";
+
 function formatDay(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric" });
+  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", timeZone: TZ });
 }
 
 function formatMonthYear(iso: string | null | undefined): string {
   if (!iso) return "Date à confirmer";
-  return new Date(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: TZ });
 }
 
 function formatTimeRange(startIso: string | null | undefined, endIso: string | null | undefined): string | null {
   if (!startIso) return null;
   try {
-    const fmt = (iso: string) => {
-      const d = new Date(iso);
-      const h = d.getHours().toString().padStart(2, "0");
-      const m = d.getMinutes().toString().padStart(2, "0");
-      return `${h}h${m}`;
-    };
+    const fmt = (iso: string) =>
+      new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).replace(":", "h");
     const start = fmt(startIso);
     const end = endIso ? fmt(endIso) : null;
     return end && end !== start ? `${start} – ${end}` : start;
@@ -106,7 +107,7 @@ function getSource(url: string): string {
           <div class="text-center py-20">
             <p class="text-[17px] text-gray-400 font-medium">Aucun événement à venir pour le moment.</p>
             <p class="text-[14px] text-gray-400 mt-2">
-              Revenez bientôt ou <a href="#contact" class="text-[#f05600] hover:underline">contactez-nous</a>.
+              Revenez bientôt ou <a href="/contact" class="text-[#f05600] hover:underline">contactez-nous</a>.
             </p>
           </div>
         ) : (
@@ -140,7 +141,7 @@ function getSource(url: string): string {
                       <div class="flex flex-col items-center justify-center bg-[#f05600] text-white rounded-lg w-12 h-12 shrink-0">
                         <span class="text-[18px] font-bold leading-none">{formatDay(event.startDate)}</span>
                         <span class="text-[9px] font-semibold uppercase leading-none mt-0.5 opacity-90">
-                          {new Date(event.startDate).toLocaleDateString("fr-FR", { month: "short" })}
+                          {new Date(event.startDate).toLocaleDateString("fr-FR", { month: "short", timeZone: TZ })}
                         </span>
                       </div>
                     ) : (
@@ -213,7 +214,7 @@ function getSource(url: string): string {
             La plupart de nos interventions se font sur mesure et en privé. Contactez-nous pour organiser votre session.
           </p>
           <a
-            href="#contact"
+            href="/contact"
             class="inline-flex items-center justify-center bg-[#f05600] text-white text-[15px] font-semibold px-8 h-[46px] rounded-[7px] hover:bg-orange-700 transition-colors"
           >
             Demander un devis
