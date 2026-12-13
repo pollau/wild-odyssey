@@ -10,7 +10,8 @@
     "universityDescription": "Ateliers scientifiques sur le climat, l'océan et la biodiversité pour les universités et grandes écoles. Sessions immersives pour étudiants et personnels.",
     "schoolsTitle": "Ateliers Climat & Océan pour l'Enseignement Supérieur",
     "schoolsDescription": "Ateliers scientifiques sur le climat, l'océan et la biodiversité pour les universités et grandes écoles. Sessions immersives pour étudiants et personnels.",
-    "eventsTitle": "Agenda"
+    "eventsTitle": "Agenda",
+    "eventsDescription": "Des ateliers ouverts à tous, en ligne ou à Barcelone, pour comprendre le vivant et passer à l'action."
   },
   "en": {
     "homeTitle": "Sustainability Team Building & Climate Workshops",
@@ -24,7 +25,7 @@
     "schoolsTitle": "Climate & Ocean Workshops for Higher Education",
     "schoolsDescription": "Science-based workshops on climate, ocean and biodiversity for universities and colleges. Immersive sessions for students and staff.",
     "eventsTitle": "Open workshops and events",
-    "eventsDescription": "Open workshops on climate, the ocean and biodiversity, online or in Barcelona. Interactive, science-based, free or pay what you want."
+    "eventsDescription": "Workshops open to everyone, online or in Barcelona, to understand the living world and take action."
   },
   "es": {
     "homeTitle": "Team Building Sostenible y Talleres de Clima",
@@ -37,6 +38,7 @@
     "universityDescription": "Talleres científicos sobre clima, océano y biodiversidad para universidades y escuelas superiores. Sesiones inmersivas para estudiantes y personal.",
     "schoolsTitle": "Talleres de Clima y Océano para Educación Superior",
     "schoolsDescription": "Talleres científicos sobre clima, océano y biodiversidad para universidades y escuelas superiores. Sesiones inmersivas para estudiantes y personal.",
-    "eventsTitle": "Agenda"
+    "eventsTitle": "Agenda",
+    "eventsDescription": "Talleres abiertos a todo el mundo, en línea o en Barcelona, para entender lo vivo y pasar a la acción."
   }
 }
