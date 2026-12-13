@@ -478,7 +478,7 @@ export default config({
                     headerHigherEd: champLigne('Lien vers la page enseignement supérieur', "Second lien du menu Éducation. Il mène à /universities."),
                     headerEvents: champLigne('Lien vers la page événements', "Le troisième onglet à droite du logo, sur toutes les pages. Il mène à /events."),
                     headerThemes: champLigne('Onglet Thématiques (bientôt)', "Onglet grisé, pas encore cliquable, en attendant la page."),
-                    headerPartners: champLigne('Onglet Nos partenaires (bientôt)', "Onglet grisé, pas encore cliquable, en attendant la page."),
+                    headerPartners: champLigne('Onglet Partenaires (bientôt)', "Onglet grisé, pas encore cliquable, en attendant la page."),
                     headerAbout: champLigne('Onglet À propos (bientôt)', "Onglet grisé, pas encore cliquable, en attendant la page."),
                     headerSoon: champLigne('Message des onglets à venir', "Bulle affichée au survol des trois onglets grisés, ou en bas de l'écran quand on les touche sur téléphone."),
                     heading: champLigne('Titre'),
