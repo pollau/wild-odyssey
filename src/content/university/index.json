@@ -1,11 +1,13 @@
 {
   "fr": {
-    "titleBase": "Ceux qui hériteront du monde méritent",
-    "title": "**de le ressentir d'abord.**",
-    "body": "On transforme la science complexe en émerveillement, et l'émerveillement en action, à travers des ateliers collaboratifs conçus avec des ONG reconnues. Pour les curieux du primaire comme pour les dirigeants de demain.\n\nUn diaporama ne fera pas ça, mais une expérience, si ! Un jeu de cartes, une simulation où l'on devient tour à tour citoyen, pêcheur, ONG, PDG. Ce moment où une salle entière cartographie la toile du vivant et où, soudain, ça résonne et ça pousse à agir avec le sourire.\n\nUn jalon concret pour votre établissement, vos équipes, vos étudiants et vos élèves : du label E3D ou Eco-Schools au classement THE Impact. Déjà vécu dans plus de 500 établissements, de HEC à l'Université de Toulon, de TBS Education aux lycées et collèges, en passant par les écoles primaires Montessori.\n",
-    "tagline": "**Une graine d'émerveillement, un déclic pour agir.**",
+    "titleBase": "Le cours donne les clés, **l'expérience donne l'envie d'agir**",
+    "body": "L'émerveillement qui embarque toute une promo. Des ateliers sur le climat, l'océan et la biodiversité, où vos étudiants comprennent par eux-mêmes, puis choisissent ensemble leurs premières actions.\n\nPour vos étudiants comme pour vos équipes, en français, en anglais ou en espagnol, avec des méthodologies portées par des ONG reconnues. \n\nUn temps fort pour votre formation TEDS, votre label DD&RS ou le classement THE Impact\n",
+    "tagline": "Nous avons la carte, vous choisissez le cap !",
     "cta": "Explorer les horizons"
   },
-  "en": {},
+  "en": {
+    "titleBase": "Courses give students the keys.",
+    "title": "Experience makes them want to act"
+  },
   "es": {}
 }
