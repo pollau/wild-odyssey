@@ -17,6 +17,11 @@
   --color-surface:     #ffffff;
 
   --font-sans: 'Inter', sans-serif;
+
+  /* Largeur a partir de laquelle les six onglets du header tiennent sur
+     une ligne avec le logo complet (1150 px) ; en dessous, menu burger.
+     Variante nav:, entre lg (1024 px) et xl (1280 px). */
+  --breakpoint-nav: 71.875rem;
 }
 
 html {
