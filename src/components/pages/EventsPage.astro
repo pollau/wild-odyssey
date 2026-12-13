@@ -3,6 +3,7 @@
 // traduits ; chaque evenement, lui, reste dans la langue ou il a ete publie.
 import Layout from "../../layouts/Layout.astro";
 import RichText from "../RichText.astro";
+import AlertesAteliers from "../AlertesAteliers.astro";
 import eventsData from "../../content/events.json";
 import cacheData from "../../content/events-cache.json";
 import { plainText } from "../../i18n/richText";
@@ -210,6 +211,16 @@ function getSource(url: string): string {
         <p class="font-aileron text-[15px] lg:text-[17px] font-medium text-black max-w-xl">
           <RichText text={t(lang, "events.subtitle")} />
         </p>
+        <button
+          type="button"
+          data-ouvrir-alertes
+          class="font-aileron inline-flex items-center justify-center gap-2 bg-[#0698c0] text-white text-[15px] font-semibold px-6 h-[46px] rounded-[7px] hover:bg-[#057a9a] transition-colors"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <RichText text={t(lang, "events.alertButton")} />
+        </button>
       </div>
     </section>
 
@@ -217,11 +228,25 @@ function getSource(url: string): string {
     <section class="py-10 lg:py-16">
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
-        <div id="agenda-vide" class="text-center py-20" hidden={events.length > 0}>
-          <p class="text-[17px] text-gray-400 font-medium"><RichText text={t(lang, "events.emptyTitle")} /></p>
-          <p class="text-[14px] text-gray-400 mt-2">
-            <RichText text={t(lang, "events.emptyBody")} /> <a href={`${prefix}/contact`} class="text-[#f05600] hover:underline"><RichText text={t(lang, "events.emptyLink")} /></a>.
-          </p>
+        <div id="agenda-vide" class="text-center py-20 flex flex-col items-center gap-6" hidden={events.length > 0}>
+          <div>
+            <p class="text-[17px] text-gray-500 font-medium max-w-xl"><RichText text={t(lang, "events.emptyTitle")} /></p>
+            {t(lang, "events.emptyBody") && (
+              <p class="text-[14px] text-gray-400 mt-2">
+                <RichText text={t(lang, "events.emptyBody")} /> <a href={`${prefix}/contact`} class="text-[#f05600] hover:underline"><RichText text={t(lang, "events.emptyLink")} /></a>.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            data-ouvrir-alertes
+            class="font-aileron inline-flex items-center justify-center gap-2 bg-[#0698c0] text-white text-[15px] font-semibold px-6 h-[46px] rounded-[7px] hover:bg-[#057a9a] transition-colors"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <RichText text={t(lang, "events.alertButton")} />
+          </button>
         </div>
         {events.length > 0 && (
           <div id="agenda-grille" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
@@ -354,21 +379,28 @@ function getSource(url: string): string {
           </div>
         )}
 
-        <!-- Custom sessions CTA -->
-        <div class="mt-16 bg-[#e8f5e5] rounded-xl p-8 lg:p-10 text-center">
-          <h3 class="font-fraunces text-[20px] lg:text-[24px] font-semibold text-[#1e3676] mb-3">
-            <RichText text={t(lang, "events.ctaTitle")} />
-          </h3>
-          <p class="text-[15px] text-gray-500 mb-6 max-w-lg mx-auto">
-            <RichText text={t(lang, "events.ctaBody")} />
-          </p>
-          <a
-            href={`${prefix}/contact`}
-            class="inline-flex items-center justify-center bg-[#f05600] text-white text-[15px] font-semibold px-8 h-[46px] rounded-[7px] hover:bg-orange-700 transition-colors"
-          >
-            <RichText text={t(lang, "events.ctaBtn")} />
-          </a>
-        </div>
+        {events.length > 0 && (
+          <!-- Bloc d alerte, a la place de l ancien bloc « Vous etes une
+               entreprise ou un groupe ? ». -->
+          <div id="agenda-alerte-bloc" class="mt-16 bg-[#e8f5e5] rounded-xl p-8 lg:p-10 text-center flex flex-col items-center gap-3">
+            <h2 class="font-fraunces text-[20px] lg:text-[24px] font-semibold text-[#f05600]">
+              <RichText text={t(lang, "events.alertTitle")} />
+            </h2>
+            <p class="font-aileron text-[15px] text-[#3b3b3b] max-w-lg mb-3">
+              <RichText text={t(lang, "events.alertBody")} />
+            </p>
+            <button
+              type="button"
+              data-ouvrir-alertes
+              class="font-aileron inline-flex items-center justify-center gap-2 bg-[#0698c0] text-white text-[15px] font-semibold px-6 h-[46px] rounded-[7px] hover:bg-[#057a9a] transition-colors"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <RichText text={t(lang, "events.alertButton")} />
+            </button>
+          </div>
+        )}
 
       </div>
     </section>
@@ -388,9 +420,12 @@ function getSource(url: string): string {
         const grille = document.getElementById("agenda-grille");
         if (grille && !grille.querySelector("article")) {
           grille.remove();
+          document.getElementById("agenda-alerte-bloc")?.remove();
           document.getElementById("agenda-vide")?.removeAttribute("hidden");
         }
       })();
     </script>
   </main>
+
+  <AlertesAteliers lang={lang} />
 </Layout>

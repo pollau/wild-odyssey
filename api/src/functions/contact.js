@@ -1,10 +1,5 @@
 const { app } = require("@azure/functions");
-const nodemailer = require("nodemailer");
-
-// Strip CR/LF to prevent email header injection through user provided fields.
-const clean = (v) => String(v ?? "").replace(/[\r\n]+/g, " ").trim();
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { clean, EMAIL_RE, isRateLimited, clientIp, smtpConfig, smtpTransport, quotedName } = require("../lib/formulaire");
 
 // Server side length caps: keep generated emails sane and reject absurd
 // payloads with a clean 400 instead of accepting them silently.
@@ -20,31 +15,11 @@ const LIMITS = {
     message: 5000,
 };
 
-// Naive in-memory rate limit (per instance, resets on cold start): above
-// RATE_MAX submissions per IP per window the endpoint answers 429. Enough
-// for this traffic level; the client already maps 429 to a dedicated message.
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX = 5;
-const hits = new Map(); // ip -> timestamps of recent submissions
-
-function isRateLimited(ip) {
-    const now = Date.now();
-    const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-    recent.push(now);
-    hits.set(ip, recent);
-    if (hits.size > 1000) {
-        for (const [k, v] of hits) {
-            if (v.every((t) => now - t >= RATE_WINDOW_MS)) hits.delete(k);
-        }
-    }
-    return recent.length > RATE_MAX;
-}
-
 app.http("contact", {
     methods: ["POST"],
     authLevel: "anonymous",
     handler: async (request, context) => {
-        const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+        const ip = clientIp(request);
         if (isRateLimited(ip)) {
             context.log(`contact: rate limited (${ip})`);
             return { status: 429, jsonBody: { ok: false, error: "rate_limited" } };
@@ -81,25 +56,11 @@ app.http("contact", {
             return { status: 400, jsonBody: { ok: false, error: "invalid_fields" } };
         }
 
-        const { SMTP_USER, SMTP_PASS, CONTACT_TO } = process.env;
-        if (!SMTP_USER || !SMTP_PASS || !CONTACT_TO) {
+        const smtp = smtpConfig();
+        if (!smtp) {
             context.error("contact: missing SMTP_USER / SMTP_PASS / CONTACT_TO configuration");
             return { status: 500, jsonBody: { ok: false, error: "not_configured" } };
         }
-
-        // SMTP_DEBUG=true logs the full SMTP dialogue to the console (flows to
-        // Application Insights traces). NEVER enable in production: the dialogue
-        // includes the AUTH exchange in base64, trivially decodable back to the
-        // password. Dev and short lived QA debugging only.
-        const smtpDebug = process.env.SMTP_DEBUG === "true";
-        const transporter = nodemailer.createTransport({
-            host: "mail.infomaniak.com",
-            port: 587,
-            secure: false, // STARTTLS is negotiated on port 587
-            auth: { user: SMTP_USER, pass: SMTP_PASS },
-            logger: smtpDebug,
-            debug: smtpDebug,
-        });
 
         const lines = [
             `Nom : ${lastName}`,
@@ -114,16 +75,12 @@ app.http("contact", {
             message,
         ];
 
-        // The display name sits inside quotes in the Reply-To header: drop the
-        // characters that could break out of the quoted string.
-        const displayName = `${firstName} ${lastName}`.replace(/["<>]/g, "");
-
         let info;
         try {
-            info = await transporter.sendMail({
-                from: `"Wild Odyssey (formulaire)" <${SMTP_USER}>`,
-                to: CONTACT_TO,
-                replyTo: `"${displayName}" <${email}>`,
+            info = await smtpTransport(smtp).sendMail({
+                from: `"Wild Odyssey (formulaire)" <${smtp.user}>`,
+                to: smtp.to,
+                replyTo: `"${quotedName(`${firstName} ${lastName}`)}" <${email}>`,
                 subject: `Nouveau contact : ${firstName} ${lastName} (${organization})`,
                 text: lines.join("\n"),
             });
@@ -134,7 +91,7 @@ app.http("contact", {
 
         // info.response holds the server acceptance line (queue id), the proof
         // to hand to Infomaniak support if a message goes missing downstream.
-        context.log(`contact: lead sent for ${email}, to=${CONTACT_TO}, server=${info.response}, id=${info.messageId}`);
+        context.log(`contact: lead sent for ${email}, to=${smtp.to}, server=${info.response}, id=${info.messageId}`);
         return { status: 200, jsonBody: { ok: true } };
     },
 });
