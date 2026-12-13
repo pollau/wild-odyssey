@@ -164,14 +164,6 @@ function getSource(url: string): string {
 
                 <!-- Image -->
                 <div class="relative h-48 overflow-hidden bg-[#f0f4f8]">
-                  {event.langue && (
-                    <img
-                      src={event.langue.flag}
-                      alt={event.langue.name}
-                      title={event.langue.name}
-                      class="absolute top-3 left-3 z-10 w-8 h-[22px] object-cover rounded-[3px] shadow-md ring-1 ring-black/10"
-                    />
-                  )}
                   {event.image ? (
                     <img
                       src={event.image}
@@ -214,6 +206,14 @@ function getSource(url: string): string {
                         </p>
                       )}
                     </div>
+                    {event.langue && (
+                      <img
+                        src={event.langue.flag}
+                        alt={event.langue.name}
+                        title={event.langue.name}
+                        class="ml-auto shrink-0 w-7 h-5 object-cover rounded-[3px] ring-1 ring-black/10"
+                      />
+                    )}
                   </div>
 
                   <!-- Title + description -->
