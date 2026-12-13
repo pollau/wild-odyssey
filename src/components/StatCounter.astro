@@ -46,29 +46,32 @@ const reservedWidth = `${finalText.length}ch`;
 
   if (counters.length && !reduced) {
     const NNBSP = " ";
-    const group = (n: number) => n.toString().replace(/B(?=(d{3})+(?!d))/g, NNBSP);
+    const group = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP);
     const DURATION = 1800;
 
-    // Remise a zero des l'execution du script, avant tout scroll : sinon le
-    // visiteur apercoit la valeur finale au moment ou la section entre a
-    // l'ecran, puis la voit retomber a zero. La section est a ~8000px du haut,
-    // personne ne l'atteint sans scroller.
+    // Tant que la section est loin, la page garde la valeur finale : un
+    // lecteur d'ecran ou un outil qui lit la page sans la faire defiler voit
+    // le vrai chiffre, pas +0. Le compteur ne retombe a zero que juste avant
+    // d'entrer a l'ecran (300 px plus bas), pour que le visiteur ne voie
+    // jamais le chiffre final retomber.
     const items = counters
       .map((el) => ({
         el,
         target: Number(el.dataset.value),
         prefix: el.dataset.prefix ?? "",
-        // Capture avant remise a zero : la derniere frame reecrit exactement
-        // cette chaine, pour garantir zero ecart avec le rendu serveur.
+        // La derniere frame reecrit exactement cette chaine, pour garantir
+        // zero ecart avec le rendu serveur.
         finalText: el.textContent ?? "",
+        etat: "final" as "final" | "zero" | "lance",
       }))
       .filter((it) => Number.isFinite(it.target));
 
-    for (const it of items) it.el.textContent = it.prefix + group(0);
-
     type Item = (typeof items)[number];
+    const trouver = (el: Element) => items.find((x) => x.el === el);
 
-    const animate = ({ el, target, prefix, finalText }: Item) => {
+    const animate = (it: Item) => {
+      it.etat = "lance";
+      const { el, target, prefix, finalText } = it;
       const start = performance.now();
       const step = (now: number) => {
         const p = Math.min((now - start) / DURATION, 1);
@@ -84,20 +87,39 @@ const reservedWidth = `${finalText.length}ch`;
       requestAnimationFrame(step);
     };
 
-    // Une seule fois par compteur : on n'a pas envie que le chiffre se rejoue
-    // a chaque aller-retour de scroll.
-    const observer = new IntersectionObserver(
+    const approche = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          observer.unobserve(entry.target);
-          const it = items.find((x) => x.el === entry.target);
-          if (it) animate(it);
+          approche.unobserve(entry.target);
+          const it = trouver(entry.target);
+          if (it?.etat === "final") {
+            it.etat = "zero";
+            it.el.textContent = it.prefix + group(0);
+          }
+        }
+      },
+      { rootMargin: "0px 0px 300px 0px" },
+    );
+
+    // Une seule fois par compteur : on n'a pas envie que le chiffre se rejoue
+    // a chaque aller-retour de scroll.
+    const visible = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          visible.unobserve(entry.target);
+          approche.unobserve(entry.target);
+          const it = trouver(entry.target);
+          if (it && it.etat !== "lance") animate(it);
         }
       },
       { threshold: 0.4 },
     );
 
-    for (const it of items) observer.observe(it.el);
+    for (const it of items) {
+      approche.observe(it.el);
+      visible.observe(it.el);
+    }
   }
 </script>
