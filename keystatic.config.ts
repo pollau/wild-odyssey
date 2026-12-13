@@ -313,6 +313,7 @@ export default config({
                     schoolsTitle: champTitreSeo('Écoles, titre', 'Pour la page écoles.'),
                     schoolsDescription: champDescriptionSeo('Écoles, description', 'Pour la page écoles.'),
                     eventsTitle: champTitreSeo('Événements, titre', 'Pour la page événements.'),
+                    eventsDescription: champDescriptionSeo('Événements, description', 'Pour la page événements.'),
                     siteDescription: champDescriptionSeo('Description generale du site', "Sert de repli pour une page qui n'a pas sa propre description."),
                     organization: fields.text({
                     label: "Description de l'organisation",

@@ -32,6 +32,7 @@ export const ui = {
     "seo.schools.title": lang(seoUi, "fr", "schoolsTitle"),
     "seo.schools.description": lang(seoUi, "fr", "schoolsDescription"),
     "seo.events.title": lang(seoUi, "fr", "eventsTitle"),
+    "seo.events.description": lang(seoUi, "fr", "eventsDescription"),
 
     "nav.home": lang(footerUi, "fr", "headerHome"),
     "nav.education": lang(footerUi, "fr", "headerEducation"),
@@ -93,6 +94,7 @@ export const ui = {
     "seo.schools.title": lang(seoUi, "en", "schoolsTitle"),
     "seo.schools.description": lang(seoUi, "en", "schoolsDescription"),
     "seo.events.title": lang(seoUi, "en", "eventsTitle"),
+    "seo.events.description": lang(seoUi, "en", "eventsDescription"),
 
     "nav.home": lang(footerUi, "en", "headerHome"),
     "nav.education": lang(footerUi, "en", "headerEducation"),
@@ -154,6 +156,7 @@ export const ui = {
     "seo.schools.title": lang(seoUi, "es", "schoolsTitle"),
     "seo.schools.description": lang(seoUi, "es", "schoolsDescription"),
     "seo.events.title": lang(seoUi, "es", "eventsTitle"),
+    "seo.events.description": lang(seoUi, "es", "eventsDescription"),
 
     "nav.home": lang(footerUi, "es", "headerHome"),
     "nav.education": lang(footerUi, "es", "headerEducation"),

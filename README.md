@@ -212,6 +212,10 @@ Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keyst
 
 **Données extraites automatiquement** : titre, date début/fin, lieu, description, image.
 
+**Événements passés** : un événement terminé (date de fin, ou de début à défaut) disparaît seul. Il est écarté au build, et un petit script dans la page retire ceux qui se sont terminés depuis le dernier build. Inutile de décocher « Publié ».
+
+**Balisage Google** : chaque événement daté porte un balisage schema.org `Event` (JSON-LD en bas de la page), pour que Google puisse l'afficher dans ses résultats.
+
 ### Workflow Lionel (content manager)
 
 ```

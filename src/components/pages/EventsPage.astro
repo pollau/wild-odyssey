@@ -67,6 +67,27 @@ function formatLocation(venue: string | null | undefined, city: string | null | 
   return parties.length ? parties.join(", ") : null;
 }
 
+// Lieu au format schema.org. Le lieu saisi a la main est un texte libre ;
+// celui de la plateforme est detaille (salle, ville, pays).
+function lieuPourSchema(saisi: string | null | undefined, lu: CacheEntry): Record<string, unknown> | null {
+  if (saisi) return { "@type": "Place", name: saisi, address: saisi };
+  const nom = lu.venue || lu.city;
+  if (!nom) return null;
+  const pays = lu.country && lu.country.length === 2 ? lu.country.toUpperCase() : null;
+  if (!lu.city && !pays) return { "@type": "Place", name: nom, address: nom };
+  return {
+    "@type": "Place",
+    name: nom,
+    address: { "@type": "PostalAddress", addressLocality: lu.city ?? undefined, addressCountry: pays ?? undefined },
+  };
+}
+
+// Un evenement termine disparait de lui meme : il est ecarte au build, et le
+// script en bas de page retire ceux qui se terminent entre deux builds. Sans
+// date de fin, la date de debut fait foi ; sans aucune date, il reste.
+const finDe = (e: { startDate?: string | null; endDate?: string | null }) => e.endDate ?? e.startDate ?? null;
+const instantDuBuild = Date.now();
+
 const cache = cacheData as Record<string, CacheEntry>;
 const allEvents = (eventsData.list as EventEntry[]) ?? [];
 
@@ -86,15 +107,54 @@ const events = allEvents
       endDate: parisVersIso(m.endDate) ?? lu.endDate,
       location: mode === "online" ? null : m.city || formatLocation(lu.venue, lu.city, lu.country),
       online: mode === "online" || mode === "mixed",
+      mode,
+      lieuSchema: mode === "online" ? null : lieuPourSchema(m.city, lu),
       description: m.description || lu.description,
       image: m.image || lu.image,
     };
+  })
+  .filter((e) => {
+    const fin = finDe(e);
+    return !fin || new Date(fin).getTime() >= instantDuBuild;
   })
   .sort((a, b) => {
     if (!a.startDate && !b.startDate) return 0;
     if (!a.startDate) return 1;
     if (!b.startDate) return -1;
     return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  });
+
+// Balisage schema.org "Event" : Google peut afficher ces evenements dans ses
+// resultats de recherche. Il exige un nom, une date de debut et un lieu
+// (physique ou en ligne) : un evenement sans l un d eux n est pas balise.
+const MODES_SCHEMA: Record<string, string> = {
+  offline: "https://schema.org/OfflineEventAttendanceMode",
+  online: "https://schema.org/OnlineEventAttendanceMode",
+  mixed: "https://schema.org/MixedEventAttendanceMode",
+};
+const site = Astro.site ?? Astro.url;
+const balisage = events
+  .filter((e) => e.name && e.startDate && (e.lieuSchema || e.online))
+  .map((e) => {
+    const lieux = [
+      ...(e.lieuSchema ? [e.lieuSchema] : []),
+      ...(e.online ? [{ "@type": "VirtualLocation", url: e.externalUrl }] : []),
+    ];
+    return {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: e.name,
+      startDate: e.startDate,
+      endDate: e.endDate ?? undefined,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: e.mode ? MODES_SCHEMA[e.mode] : undefined,
+      location: lieux.length === 1 ? lieux[0] : lieux,
+      description: e.description ?? undefined,
+      image: e.image ? new URL(e.image, site).href : undefined,
+      inLanguage: e.langue?.code,
+      url: e.externalUrl,
+      offers: { "@type": "Offer", url: e.externalUrl },
+    };
   });
 
 function formatDay(iso: string): string {
@@ -134,7 +194,7 @@ function getSource(url: string): string {
 }
 ---
 
-<Layout title={plainText(t(lang, "seo.events.title"))} alternates>
+<Layout title={plainText(t(lang, "seo.events.title"))} description={plainText(t(lang, "seo.events.description")) || undefined} alternates>
   <main class="pt-[64px] lg:pt-[80px] min-h-screen bg-white">
 
     <!-- Hero -->
@@ -156,17 +216,16 @@ function getSource(url: string): string {
     <section class="py-10 lg:py-16">
       <div class="max-w-7xl mx-auto px-6 lg:px-8">
 
-        {events.length === 0 ? (
-          <div class="text-center py-20">
-            <p class="text-[17px] text-gray-400 font-medium"><RichText text={t(lang, "events.emptyTitle")} /></p>
-            <p class="text-[14px] text-gray-400 mt-2">
-              <RichText text={t(lang, "events.emptyBody")} /> <a href={`${prefix}/contact`} class="text-[#f05600] hover:underline"><RichText text={t(lang, "events.emptyLink")} /></a>.
-            </p>
-          </div>
-        ) : (
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div id="agenda-vide" class="text-center py-20" hidden={events.length > 0}>
+          <p class="text-[17px] text-gray-400 font-medium"><RichText text={t(lang, "events.emptyTitle")} /></p>
+          <p class="text-[14px] text-gray-400 mt-2">
+            <RichText text={t(lang, "events.emptyBody")} /> <a href={`${prefix}/contact`} class="text-[#f05600] hover:underline"><RichText text={t(lang, "events.emptyLink")} /></a>.
+          </p>
+        </div>
+        {events.length > 0 && (
+          <div id="agenda-grille" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {events.map((event) => (
-              <article class="bg-white rounded-xl border border-[#e8edf4] overflow-hidden hover:shadow-lg transition-shadow group flex flex-col">
+              <article data-fin={finDe(event) ?? undefined} class="bg-white rounded-xl border border-[#e8edf4] overflow-hidden hover:shadow-lg transition-shadow group flex flex-col">
 
                 <!-- Image -->
                 <div class="relative h-48 overflow-hidden bg-[#f0f4f8]">
@@ -313,5 +372,24 @@ function getSource(url: string): string {
       </div>
     </section>
 
+    {balisage.length > 0 && (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(balisage).replace(/</g, "\\u003c")}></script>
+    )}
+
+    <!-- Le site n est reconstruit qu a chaque enregistrement : ce script
+         retire les evenements termines depuis le dernier build. -->
+    <script is:inline>
+      (() => {
+        const maintenant = Date.now();
+        document.querySelectorAll("#agenda-grille [data-fin]").forEach((carte) => {
+          if (Date.parse(carte.getAttribute("data-fin")) < maintenant) carte.remove();
+        });
+        const grille = document.getElementById("agenda-grille");
+        if (grille && !grille.querySelector("article")) {
+          grille.remove();
+          document.getElementById("agenda-vide")?.removeAttribute("hidden");
+        }
+      })();
+    </script>
   </main>
 </Layout>
