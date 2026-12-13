@@ -3,12 +3,28 @@
     "heading": "Ateliers, Masterclasses, Marche Océane\n**Sur Mesure**",
     "feat1": "À partir de 2 heures, jusqu'à une semaine complète",
     "feat2": "Universités, grandes écoles et écoles de commerce",
-    "feat3": "Adapté à la spécialisation",
+    "feat3": "Adapté à la spécialisation du cursus",
     "feat4": "En présentiel ou en ligne",
     "feat5": "Des étudiants aux personnels",
     "feat6": "En français, anglais ou espagnol",
     "seeAll": "Voir tous les ateliers"
   },
-  "en": {},
-  "es": {}
+  "en": {
+    "heading": "Workshop · Masterclasses · Ocean walk\n**Custom**",
+    "feat1": "From 1 hour to a full week",
+    "feat2": "Universities, business schools and higher education institutions",
+    "feat3": "Adapted to the curriculum specialization",
+    "feat4": "In person or online",
+    "feat5": "From students to staff",
+    "feat6": "In English, French or Spanish",
+    "seeAll": "see all workshops"
+  },
+  "es": {
+    "feat1": "Desde 1 hora hasta una semana completa",
+    "feat2": "Universidades, escuelas de negocios y centros de educación superior",
+    "feat3": "Adaptado a la especialización del plan de estudios",
+    "feat4": "Presencial o en línea",
+    "feat5": "Del alumnado al personal",
+    "feat6": "En español, francés o inglés"
+  }
 }
