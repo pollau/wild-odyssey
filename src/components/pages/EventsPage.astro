@@ -259,12 +259,15 @@ function getSource(url: string): string {
                           {event.location}
                         </span>
                       )}
+                      {/* Comme le titre et la description, la mention en ligne
+                           suit la langue de l evenement, ou celle de la page
+                           si elle n est pas precisee. */}
                       {event.online && (
-                        <span class="flex items-center gap-1.5 text-[13px] text-gray-500">
+                        <span lang={event.langue?.code} class="flex items-center gap-1.5 text-[13px] text-gray-500">
                           <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                           </svg>
-                          <RichText text={t(lang, "events.online")} />
+                          <RichText text={t(event.langue?.code ?? lang, "events.online")} />
                         </span>
                       )}
                     </div>
