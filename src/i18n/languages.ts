@@ -3,7 +3,7 @@
 // qu une langue ait partout le meme drapeau.
 export const LANGUES = {
   fr: { code: "fr", flag: "https://flagcdn.com/w40/fr.png", label: "FR", name: "Français" },
-  en: { code: "en", flag: "https://flagcdn.com/w40/us.png", label: "EN", name: "English (US)" },
+  en: { code: "en", flag: "https://flagcdn.com/w40/gb.png", label: "EN", name: "English" },
   es: { code: "es", flag: "https://flagcdn.com/w40/es.png", label: "ES", name: "Español" },
 } as const;
 
