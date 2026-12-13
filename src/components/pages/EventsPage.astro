@@ -1,0 +1,421 @@
+---
+// Page agenda (/events, /en/events, /es/events). Les textes de la page sont
+// traduits ; chaque evenement, lui, reste dans la langue ou il a ete publie.
+import Layout from "../../layouts/Layout.astro";
+import RichText from "../RichText.astro";
+import AlertesAteliers from "../AlertesAteliers.astro";
+import eventsData from "../../content/events.json";
+import cacheData from "../../content/events-cache.json";
+import { plainText } from "../../i18n/richText";
+import { LANGUES, estCodeLangue } from "../../i18n/languages";
+import { t } from "../../i18n/ui";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const prefix = lang === "fr" ? "" : `/${lang}`;
+const locale = ({ fr: "fr-FR", en: "en-US", es: "es-ES" } as Record<string, string>)[lang] ?? "fr-FR";
+
+// Les plateformes donnent souvent l heure en UTC. Sans fuseau explicite, le
+// site afficherait l heure du serveur de build (UTC sur GitHub Actions), soit
+// une heure de moins qu a Paris ou Barcelone.
+const TZ = "Europe/Paris";
+
+type Manual = {
+  name?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  city?: string | null;
+  description?: string | null;
+  image?: string | null;
+};
+type EventEntry = { externalUrl: string; published: boolean; language?: string; format?: string; manual?: Manual };
+type CacheEntry = {
+  name?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  venue?: string | null;
+  city?: string | null;
+  country?: string | null;
+  attendanceMode?: string | null;
+  description?: string | null;
+  image?: string | null;
+};
+
+// Keystatic enregistre une date saisie a la main sans fuseau
+// ("2026-12-29T13:00") : c est une heure de Paris, convertie ici en instant.
+function parisVersIso(local: string | null | undefined): string | null {
+  if (!local) return null;
+  const commeUtc = new Date(`${local}Z`);
+  if (Number.isNaN(commeUtc.getTime())) return null;
+  const vu = (tz: string) => new Date(commeUtc.toLocaleString("en-US", { timeZone: tz })).getTime();
+  return new Date(commeUtc.getTime() - (vu(TZ) - vu("UTC"))).toISOString();
+}
+
+function formatLocation(venue: string | null | undefined, city: string | null | undefined, country: string | null | undefined): string | null {
+  let countryLabel = country ?? null;
+  if (countryLabel && countryLabel.length === 2) {
+    try {
+      countryLabel = new Intl.DisplayNames([lang], { type: "region" }).of(countryLabel) ?? countryLabel;
+    } catch {}
+  }
+  const parties: string[] = [];
+  for (const p of [venue, city, countryLabel]) {
+    if (p && !parties.some((q) => q.toLowerCase() === p.toLowerCase())) parties.push(p);
+  }
+  return parties.length ? parties.join(", ") : null;
+}
+
+// Lieu au format schema.org. Le lieu saisi a la main est un texte libre ;
+// celui de la plateforme est detaille (salle, ville, pays).
+function lieuPourSchema(saisi: string | null | undefined, lu: CacheEntry): Record<string, unknown> | null {
+  if (saisi) return { "@type": "Place", name: saisi, address: saisi };
+  const nom = lu.venue || lu.city;
+  if (!nom) return null;
+  const pays = lu.country && lu.country.length === 2 ? lu.country.toUpperCase() : null;
+  if (!lu.city && !pays) return { "@type": "Place", name: nom, address: nom };
+  return {
+    "@type": "Place",
+    name: nom,
+    address: { "@type": "PostalAddress", addressLocality: lu.city ?? undefined, addressCountry: pays ?? undefined },
+  };
+}
+
+// Un evenement termine disparait de lui meme : il est ecarte au build, et le
+// script en bas de page retire ceux qui se terminent entre deux builds. Sans
+// date de fin, la date de debut fait foi ; sans aucune date, il reste.
+const finDe = (e: { startDate?: string | null; endDate?: string | null }) => e.endDate ?? e.startDate ?? null;
+const instantDuBuild = Date.now();
+
+const cache = cacheData as Record<string, CacheEntry>;
+const allEvents = (eventsData.list as EventEntry[]) ?? [];
+
+// Un champ saisi a la main dans Keystatic remplace celui lu sur la plateforme.
+const events = allEvents
+  .filter((e) => e.published)
+  .map((e) => {
+    const lu = cache[e.externalUrl] ?? {};
+    const m = e.manual ?? {};
+    // Le format choisi dans Keystatic l emporte sur celui de la plateforme.
+    const mode = e.format && e.format !== "auto" ? e.format : (lu.attendanceMode ?? null);
+    return {
+      externalUrl: e.externalUrl,
+      langue: estCodeLangue(e.language) ? LANGUES[e.language] : null,
+      name: m.name || lu.name,
+      startDate: parisVersIso(m.startDate) ?? lu.startDate,
+      endDate: parisVersIso(m.endDate) ?? lu.endDate,
+      location: mode === "online" ? null : m.city || formatLocation(lu.venue, lu.city, lu.country),
+      online: mode === "online" || mode === "mixed",
+      mode,
+      lieuSchema: mode === "online" ? null : lieuPourSchema(m.city, lu),
+      description: m.description || lu.description,
+      image: m.image || lu.image,
+    };
+  })
+  .filter((e) => {
+    const fin = finDe(e);
+    return !fin || new Date(fin).getTime() >= instantDuBuild;
+  })
+  .sort((a, b) => {
+    if (!a.startDate && !b.startDate) return 0;
+    if (!a.startDate) return 1;
+    if (!b.startDate) return -1;
+    return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+  });
+
+// Balisage schema.org "Event" : Google peut afficher ces evenements dans ses
+// resultats de recherche. Il exige un nom, une date de debut et un lieu
+// (physique ou en ligne) : un evenement sans l un d eux n est pas balise.
+const MODES_SCHEMA: Record<string, string> = {
+  offline: "https://schema.org/OfflineEventAttendanceMode",
+  online: "https://schema.org/OnlineEventAttendanceMode",
+  mixed: "https://schema.org/MixedEventAttendanceMode",
+};
+const site = Astro.site ?? Astro.url;
+const balisage = events
+  .filter((e) => e.name && e.startDate && (e.lieuSchema || e.online))
+  .map((e) => {
+    const lieux = [
+      ...(e.lieuSchema ? [e.lieuSchema] : []),
+      ...(e.online ? [{ "@type": "VirtualLocation", url: e.externalUrl }] : []),
+    ];
+    return {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: e.name,
+      startDate: e.startDate,
+      endDate: e.endDate ?? undefined,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: e.mode ? MODES_SCHEMA[e.mode] : undefined,
+      location: lieux.length === 1 ? lieux[0] : lieux,
+      description: e.description ?? undefined,
+      image: e.image ? new URL(e.image, site).href : undefined,
+      inLanguage: e.langue?.code,
+      url: e.externalUrl,
+      offers: { "@type": "Offer", url: e.externalUrl },
+    };
+  });
+
+function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale, { day: "numeric", timeZone: TZ });
+}
+
+function formatMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale, { month: "short", timeZone: TZ });
+}
+
+function formatMonthYear(iso: string): string {
+  return new Date(iso).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: TZ });
+}
+
+function formatTimeRange(startIso: string | null | undefined, endIso: string | null | undefined): string | null {
+  if (!startIso) return null;
+  const fmt = (iso: string) => {
+    const heure = new Date(iso).toLocaleTimeString(locale, { hour: lang === "en" ? "numeric" : "2-digit", minute: "2-digit", timeZone: TZ });
+    return lang === "fr" ? heure.replace(":", "h") : heure;
+  };
+  const start = fmt(startIso);
+  const end = endIso ? fmt(endIso) : null;
+  return end && end !== start ? `${start} – ${end}` : start;
+}
+
+function getSource(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    if (host.startsWith("eventbrite.")) return "Eventbrite";
+    if (host === "billetweb.fr") return "BilletWeb";
+    if (host === "meetup.com") return "Meetup";
+    if (host === "helloasso.com") return "HelloAsso";
+    return host;
+  } catch {
+    return "";
+  }
+}
+---
+
+<Layout title={plainText(t(lang, "seo.events.title"))} description={plainText(t(lang, "seo.events.description")) || undefined} alternates>
+  <main class="pt-[64px] lg:pt-[80px] min-h-screen bg-white">
+
+    <!-- Hero : meme charte que l en-tete de la section Nos thematiques de
+         la page d accueil (fond vert, pastille, texte centre), titre en orange. -->
+    <section class="bg-[#e8f5e5] py-10 lg:py-14">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-4 lg:gap-5 items-center text-center">
+        <div class="bg-[rgba(6,152,192,0.15)] px-6 h-[44px] flex items-center justify-center rounded-full">
+          <span class="text-[#0698c0] text-[14px] lg:text-[15px] font-semibold"><RichText text={t(lang, "events.eyebrow")} /></span>
+        </div>
+        <h1 class="font-fraunces text-[28px] lg:text-[38px] font-semibold text-black leading-tight">
+          <RichText text={t(lang, "events.title")} />
+        </h1>
+        <p class="font-aileron text-[15px] lg:text-[17px] font-medium text-black max-w-xl">
+          <RichText text={t(lang, "events.subtitle")} />
+        </p>
+      </div>
+    </section>
+
+    <!-- Events grid -->
+    <section class="py-10 lg:py-16">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+        <div id="agenda-vide" class="text-center py-20 flex flex-col items-center gap-6" hidden={events.length > 0}>
+          <div>
+            <p class="text-[17px] text-gray-500 font-medium max-w-xl"><RichText text={t(lang, "events.emptyTitle")} /></p>
+            {t(lang, "events.emptyBody") && (
+              <p class="text-[14px] text-gray-400 mt-2">
+                <RichText text={t(lang, "events.emptyBody")} /> <a href={`${prefix}/contact`} class="text-[#f05600] hover:underline"><RichText text={t(lang, "events.emptyLink")} /></a>.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            data-ouvrir-alertes
+            class="font-aileron inline-flex items-center justify-center gap-2 bg-[#0698c0] text-white text-[15px] font-semibold px-6 h-[46px] rounded-[7px] hover:bg-[#057a9a] transition-colors"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <RichText text={t(lang, "events.alertButton")} />
+          </button>
+        </div>
+        {events.length > 0 && (
+          <div id="agenda-grille" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            {events.map((event) => (
+              <article data-fin={finDe(event) ?? undefined} class="bg-white rounded-xl border border-[#e8edf4] overflow-hidden hover:shadow-lg transition-shadow group flex flex-col">
+
+                <!-- Image -->
+                <div class="relative h-48 overflow-hidden bg-[#f0f4f8]">
+                  {event.image ? (
+                    <Fragment>
+                      <!-- Les visuels d evenement portent souvent du texte :
+                           l image est montree en entiere, sans recadrage ni
+                           zoom au survol. Les bandes laissees vides sont
+                           remplies par la meme image, floutee. -->
+                      <img
+                        src={event.image}
+                        alt=""
+                        aria-hidden="true"
+                        class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
+                      />
+                      <img
+                        src={event.image}
+                        alt={event.name ?? ""}
+                        class="relative w-full h-full object-contain"
+                      />
+                    </Fragment>
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center">
+                      <svg class="w-12 h-12 text-[#c8d8e8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+
+                <!-- Content -->
+                <div class="p-5 flex flex-col flex-1 gap-4">
+
+                  <!-- Date block -->
+                  <div class="flex items-center gap-3">
+                    {event.startDate ? (
+                      <div class="flex flex-col items-center justify-center bg-[#f05600] text-white rounded-lg w-12 h-12 shrink-0">
+                        <span class="text-[18px] font-bold leading-none">{formatDay(event.startDate)}</span>
+                        <span class="text-[9px] font-semibold uppercase leading-none mt-0.5 opacity-90">
+                          {formatMonth(event.startDate)}
+                        </span>
+                      </div>
+                    ) : (
+                      <div class="flex items-center justify-center bg-gray-100 text-gray-400 rounded-lg w-12 h-12 shrink-0 text-[10px] font-medium text-center leading-tight px-1">
+                        <RichText text={t(lang, "events.dateTbcShort")} />
+                      </div>
+                    )}
+                    <div>
+                      <p class="text-[15px] font-semibold text-gray-900 leading-snug">
+                        {event.startDate ? formatMonthYear(event.startDate) : <RichText text={t(lang, "events.dateTbc")} />}
+                      </p>
+                      {formatTimeRange(event.startDate, event.endDate) && (
+                        <p class="text-[13px] text-gray-400 mt-0.5">
+                          {formatTimeRange(event.startDate, event.endDate)}
+                        </p>
+                      )}
+                    </div>
+                    {event.langue && (
+                      <img
+                        src={event.langue.flag}
+                        alt={event.langue.name}
+                        title={event.langue.name}
+                        class="ml-auto shrink-0 w-7 h-5 object-cover rounded-[3px] ring-1 ring-black/10"
+                      />
+                    )}
+                  </div>
+
+                  <!-- Title + description -->
+                  <div class="flex flex-col gap-1.5">
+                    <h2 lang={event.langue?.code} class="text-[15px] font-semibold text-gray-900 leading-snug line-clamp-2">
+                      {event.name ?? event.externalUrl}
+                    </h2>
+                    {event.description && (
+                      <p lang={event.langue?.code} class="text-[13px] text-gray-500 leading-relaxed line-clamp-2">
+                        {event.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <!-- Ou : un repere pour le lieu, un ecran pour l en ligne.
+                       Un evenement sur place et en ligne a les deux. -->
+                  {(event.location || event.online) && (
+                    <div class="flex flex-col gap-1">
+                      {event.location && (
+                        <span class="flex items-center gap-1.5 text-[13px] text-gray-500">
+                          <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          {event.location}
+                        </span>
+                      )}
+                      {/* Comme le titre et la description, la mention en ligne
+                           suit la langue de l evenement, ou celle de la page
+                           si elle n est pas precisee. */}
+                      {event.online && (
+                        <span lang={event.langue?.code} class="flex items-center gap-1.5 text-[13px] text-gray-500">
+                          <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          <RichText text={t(event.langue?.code ?? lang, "events.online")} />
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <!-- CTA + source -->
+                  <div class="mt-auto pt-1 flex flex-col gap-2">
+                    <a
+                      href={event.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="block w-full text-center bg-[#f05600] text-white text-[14px] font-semibold py-2.5 rounded-[7px] hover:bg-orange-700 transition-colors"
+                    >
+                      <RichText text={t(lang, "events.register")} />
+                    </a>
+                    <p class="text-center text-[11px] text-gray-400">
+                      <RichText text={t(lang, "events.via")} /> {getSource(event.externalUrl)}
+                    </p>
+                  </div>
+
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {events.length > 0 && (
+          <!-- Bloc d alerte, a la place de l ancien bloc « Vous etes une
+               entreprise ou un groupe ? ». -->
+          <div id="agenda-alerte-bloc" class="mt-16 bg-[#e8f5e5] rounded-xl p-8 lg:p-10 text-center flex flex-col items-center gap-3">
+            <h2 class="font-fraunces text-[20px] lg:text-[24px] font-semibold text-black">
+              <RichText text={t(lang, "events.alertTitle")} />
+            </h2>
+            <p class="font-aileron text-[15px] text-[#3b3b3b] max-w-lg mb-3">
+              <RichText text={t(lang, "events.alertBody")} />
+            </p>
+            <button
+              type="button"
+              data-ouvrir-alertes
+              class="font-aileron inline-flex items-center justify-center gap-2 bg-[#0698c0] text-white text-[15px] font-semibold px-6 h-[46px] rounded-[7px] hover:bg-[#057a9a] transition-colors"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <RichText text={t(lang, "events.alertButton")} />
+            </button>
+          </div>
+        )}
+
+      </div>
+    </section>
+
+    {balisage.length > 0 && (
+      <script type="application/ld+json" is:inline set:html={JSON.stringify(balisage).replace(/</g, "\\u003c")}></script>
+    )}
+
+    <!-- Le site n est reconstruit qu a chaque enregistrement : ce script
+         retire les evenements termines depuis le dernier build. -->
+    <script is:inline>
+      (() => {
+        const maintenant = Date.now();
+        document.querySelectorAll("#agenda-grille [data-fin]").forEach((carte) => {
+          if (Date.parse(carte.getAttribute("data-fin")) < maintenant) carte.remove();
+        });
+        const grille = document.getElementById("agenda-grille");
+        if (grille && !grille.querySelector("article")) {
+          grille.remove();
+          document.getElementById("agenda-alerte-bloc")?.remove();
+          document.getElementById("agenda-vide")?.removeAttribute("hidden");
+        }
+      })();
+    </script>
+  </main>
+
+  <AlertesAteliers lang={lang} />
+</Layout>

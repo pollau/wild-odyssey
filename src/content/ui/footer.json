@@ -4,21 +4,48 @@
     "heading": "Et **vous ?**",
     "ctaBody": "Tout commence par une conversation.\nConcevons ensemble votre prochaine expérience d'impact.",
     "ctaBtn": "Prêt pour l'Odyssée",
-    "copyright": "© 2025 - 2026 Wild Odyssey. Tous droits réservés."
+    "copyright": "© 2025 - 2026 Wild Odyssey. Tous droits réservés.",
+    "headerHome": "Accueil",
+    "headerEducation": "Éducation",
+    "headerSchools": "Écoles",
+    "headerHigherEd": "Enseignement supérieur",
+    "headerEvents": "Événements",
+    "headerThemes": "Thématiques",
+    "headerPartners": "Partenaires",
+    "headerAbout": "À propos",
+    "headerSoon": "On est sur le dossier !"
   },
   "en": {
     "headerCta": "Contact me",
     "heading": "What about **YOU?**",
     "ctaBody": "It all starts with one conversation.\nLet's design your next impact experience together.",
     "ctaBtn": "Ready for the Odyssey",
-    "copyright": "© 2025 - 2026 Wild Odyssey. All rights reserved."
+    "copyright": "© 2025 - 2026 Wild Odyssey. All rights reserved.",
+    "headerHome": "Home",
+    "headerEducation": "Education",
+    "headerSchools": "Schools",
+    "headerHigherEd": "Higher education",
+    "headerEvents": "Events",
+    "headerThemes": "Themes",
+    "headerPartners": "Partners",
+    "headerAbout": "About us",
+    "headerSoon": "We're working on it!"
   },
   "es": {
     "headerCta": "Contacto",
     "heading": "¿Y **TÚ?**",
     "ctaBody": "Todo comienza con una conversación.\nDiseñemos juntos tu próxima experiencia de impacto.",
     "ctaBtn": "Listos para la Odisea",
-    "copyright": "© 2025 - 2026 Wild Odyssey. Todos los derechos reservados."
+    "copyright": "© 2025 - 2026 Wild Odyssey. Todos los derechos reservados.",
+    "headerHome": "Inicio",
+    "headerEducation": "Educación",
+    "headerSchools": "Escuelas",
+    "headerHigherEd": "Educación superior",
+    "headerEvents": "Eventos",
+    "headerThemes": "Temáticas",
+    "headerPartners": "Socios",
+    "headerAbout": "Sobre nosotros",
+    "headerSoon": "¡Estamos en ello!"
   },
   "contactEmail": "lionel.raybaud@wildodyssey.org"
 }

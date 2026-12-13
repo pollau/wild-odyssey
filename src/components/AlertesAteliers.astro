@@ -1,0 +1,246 @@
+---
+// Formulaire « M'alerter des prochains ateliers » de la page agenda. Il
+// s'ouvre dans une fenetre par-dessus la page, depuis tout bouton portant
+// l'attribut data-ouvrir-alertes. L'inscription part par e-mail a l'adresse
+// du formulaire de contact (fonction api/src/functions/alertes.js) : aucun
+// e-mail n'est envoye au visiteur, seul un message s'affiche a l'ecran.
+import { t } from "../i18n/ui";
+import RichText from "./RichText.astro";
+import { plainText } from "../i18n/richText";
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+
+// Les valeurs envoyees au serveur ne dependent pas de la langue de la page :
+// la fonction les traduit en francais pour l'e-mail de Lionel.
+// Chaque langue garde son propre nom, quelle que soit la langue de la page.
+const langues = [
+  { value: "fr", label: "Français" },
+  { value: "es", label: "Español" },
+  { value: "en", label: "English" },
+];
+const formats = [
+  { value: "presentiel", cle: "events.alertFormatOffline" },
+  { value: "en-ligne", cle: "events.alertFormatOnline" },
+  { value: "les-deux", cle: "events.alertFormatBoth" },
+] as const;
+
+const inputClass =
+  "font-aileron w-full h-[46px] px-3.5 rounded-[7px] border border-[#d9d9d9] bg-white text-[15px] text-black outline-none focus:border-[#0698c0] focus:ring-2 focus:ring-[rgba(6,152,192,0.25)] transition-colors";
+const labelClass = "font-aileron text-[13px] font-semibold text-[#3b3b3b] mb-1.5 flex items-center gap-1";
+const choixClass = "flex items-center gap-2.5 cursor-pointer font-aileron text-[14px] text-[#3b3b3b]";
+---
+
+<dialog
+  id="alertes-dialog"
+  aria-labelledby="alertes-titre"
+  class="m-auto w-[min(560px,calc(100%-2rem))] max-h-[calc(100dvh-2rem)] rounded-[16px] p-0 shadow-[0px_8px_30px_rgba(0,0,0,0.15)] backdrop:bg-black/50"
+>
+  <div class="relative p-6 sm:p-8">
+    <button
+      type="button"
+      data-fermer-alertes
+      aria-label={plainText(t(lang, "events.alertClose"))}
+      class="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full text-[#3b3b3b] hover:bg-[#f0f4f8] transition-colors"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="text-center mb-6 pr-6 pl-6">
+      <h2 id="alertes-titre" class="font-fraunces text-[22px] sm:text-[26px] font-semibold leading-tight text-black">
+        <RichText text={t(lang, "events.alertTitle")} />
+      </h2>
+      <p class="font-aileron text-[15px] text-[#3b3b3b] mt-2 leading-snug"><RichText text={t(lang, "events.alertBody")} /></p>
+    </div>
+
+    <form id="alertes-form" novalidate class="flex flex-col gap-4">
+      <input type="hidden" name="locale" value={lang} />
+      <!-- Piege a robots, invisible pour les humains (meme principe que le
+           formulaire de contact). -->
+      <div class="absolute -left-[9999px]" aria-hidden="true">
+        <label>Leave this field empty<input type="text" name="hp_check" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class={labelClass} for="al-firstName"><RichText text={t(lang, "events.alertFirstName")} /><span class="text-[#f05600]">*</span></label>
+          <input class={inputClass} id="al-firstName" name="firstName" type="text" autocomplete="given-name" maxlength="100" required autofocus />
+        </div>
+        <div>
+          <label class={labelClass} for="al-lastName"><RichText text={t(lang, "events.alertLastName")} /></label>
+          <input class={inputClass} id="al-lastName" name="lastName" type="text" autocomplete="family-name" maxlength="100" />
+        </div>
+      </div>
+
+      <div>
+        <label class={labelClass} for="al-email"><RichText text={t(lang, "events.alertEmail")} /><span class="text-[#f05600]">*</span></label>
+        <input
+          class={inputClass}
+          id="al-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+          data-msg-invalide={plainText(t(lang, "events.alertEmailInvalid"))}
+        />
+      </div>
+
+      <fieldset>
+        <legend class={labelClass}><RichText text={t(lang, "events.alertLanguages")} /></legend>
+        <div class="flex flex-wrap gap-x-5 gap-y-2">
+          {langues.map((o) => (
+            <label class={choixClass} lang={o.value}>
+              <input type="checkbox" name="languages" value={o.value} class="w-4 h-4 accent-[#f05600] shrink-0" />
+              {o.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class={labelClass}><RichText text={t(lang, "events.alertFormat")} /></legend>
+        <div class="flex flex-wrap gap-x-5 gap-y-2">
+          {formats.map((o) => (
+            <label class={choixClass}>
+              <input type="radio" name="format" value={o.value} class="w-4 h-4 accent-[#f05600] shrink-0" />
+              <RichText text={t(lang, o.cle)} />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <p
+        id="alertes-erreur"
+        class="hidden font-aileron text-[14px] text-[#c0392b] bg-[#fdecea] border border-[#f5c6c0] rounded-[7px] px-3.5 py-2.5"
+        role="alert"
+        data-msg-generic={plainText(t(lang, "contact.error"))}
+        data-msg-400={plainText(t(lang, "contact.error400"))}
+        data-msg-429={plainText(t(lang, "contact.error429"))}
+        data-msg-500={plainText(t(lang, "contact.error500"))}
+        data-msg-network={plainText(t(lang, "contact.errorNetwork"))}
+      >
+        <RichText text={t(lang, "contact.error")} />
+      </p>
+
+      <button
+        type="submit"
+        id="alertes-envoyer"
+        class="font-aileron bg-[#f05600] text-white text-[17px] font-semibold h-[54px] flex items-center justify-center gap-2 rounded-[7px] hover:bg-orange-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <span data-libelle><RichText text={t(lang, "events.alertSubmit")} /></span>
+        <span data-chargement class="hidden w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+      </button>
+    </form>
+
+    <p id="alertes-succes" role="status" class="hidden font-aileron text-center text-[16px] text-[#1e3676] font-semibold leading-snug py-4">
+      <RichText text={t(lang, "events.alertSuccess")} />
+    </p>
+  </div>
+</dialog>
+
+<script>
+  type Resultat = { ok: true } | { ok: false; code: "400" | "429" | "500" | "network" };
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  // Meme fonction serveur que le formulaire de contact (Azure Function).
+  // En local, /api/alertes n'existe qu'avec `npm run dev:swa`.
+  async function envoyer(donnees: Record<string, unknown>): Promise<Resultat> {
+    try {
+      const res = await fetch("/api/alertes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees),
+      });
+      if (res.ok) return { ok: true };
+      if (res.status === 400) return { ok: false, code: "400" };
+      if (res.status === 429) return { ok: false, code: "429" };
+      return { ok: false, code: "500" };
+    } catch {
+      return { ok: false, code: "network" };
+    }
+  }
+
+  const dialog = document.getElementById("alertes-dialog") as HTMLDialogElement | null;
+  const form = document.getElementById("alertes-form") as HTMLFormElement | null;
+  const succes = document.getElementById("alertes-succes") as HTMLElement | null;
+  const erreur = document.getElementById("alertes-erreur") as HTMLElement | null;
+  const bouton = document.getElementById("alertes-envoyer") as HTMLButtonElement | null;
+  const email = document.getElementById("al-email") as HTMLInputElement | null;
+
+  if (dialog && form && succes && erreur && bouton && email) {
+    const libelle = bouton.querySelector("[data-libelle]") as HTMLElement;
+    const chargement = bouton.querySelector("[data-chargement]") as HTMLElement;
+
+    document.querySelectorAll("[data-ouvrir-alertes]").forEach((b) =>
+      b.addEventListener("click", () => dialog.showModal()),
+    );
+    dialog.querySelector("[data-fermer-alertes]")?.addEventListener("click", () => dialog.close());
+    // Un clic sur le voile sombre, hors de la fenetre, la ferme aussi.
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    const montrerSucces = () => {
+      form.classList.add("hidden");
+      succes.classList.remove("hidden");
+    };
+
+    const montrerErreur = (code?: string) => {
+      erreur.textContent =
+        (code && erreur.getAttribute(`data-msg-${code}`)) || erreur.getAttribute("data-msg-generic") || erreur.textContent;
+      erreur.classList.remove("hidden");
+    };
+
+    email.addEventListener("input", () => email.setCustomValidity(""));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      erreur.classList.add("hidden");
+
+      if ((form.elements.namedItem("hp_check") as HTMLInputElement)?.value) {
+        montrerSucces();
+        return;
+      }
+
+      // Adresse remplie mais mal formee : message du Word plutot que celui
+      // du navigateur. Vide, c'est le message « champ obligatoire » habituel.
+      const adresse = email.value.trim();
+      email.setCustomValidity(adresse && !EMAIL_RE.test(adresse) ? (email.dataset.msgInvalide ?? "") : "");
+      if (!form.reportValidity()) return;
+
+      bouton.disabled = true;
+      libelle.classList.add("hidden");
+      chargement.classList.remove("hidden");
+
+      // FormData.entries() ne garderait qu'une langue cochee : la liste est
+      // lue avec getAll.
+      const fd = new FormData(form);
+      const donnees = {
+        hp_check: fd.get("hp_check") ?? "",
+        locale: fd.get("locale") ?? "",
+        firstName: fd.get("firstName") ?? "",
+        lastName: fd.get("lastName") ?? "",
+        email: adresse,
+        languages: fd.getAll("languages"),
+        format: fd.get("format") ?? "",
+      };
+
+      try {
+        const resultat = await envoyer(donnees);
+        if (resultat.ok) montrerSucces();
+        else montrerErreur(resultat.code);
+      } finally {
+        bouton.disabled = false;
+        libelle.classList.remove("hidden");
+        chargement.classList.add("hidden");
+      }
+    });
+  }
+</script>

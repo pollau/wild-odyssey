@@ -1,0 +1,32 @@
+{
+  "fr": {
+    "heading": "Ateliers, Masterclasses, Marche Océane\n**Sur Mesure**",
+    "feat1": "À partir d'1 heure",
+    "feat2": "Du primaire au lycée",
+    "feat3": "Adapté à l'âge de chaque classe",
+    "feat4": "En présentiel ou en ligne",
+    "feat5": "Des élèves aux équipes enseignantes",
+    "feat6": "En français, anglais ou espagnol",
+    "seeAll": "Voir tous les ateliers"
+  },
+  "en": {
+    "heading": "Workshop · Masterclasses · Ocean walk\n**Custom**",
+    "feat1": "From 1 hour",
+    "feat2": "From primary to secondary school",
+    "feat3": "Adapted to each age group",
+    "feat4": "In person or online",
+    "feat5": "From students to teaching staff",
+    "feat6": "In English, French or Spanish",
+    "seeAll": "See all workshops"
+  },
+  "es": {
+    "heading": "Workshop · Masterclasses · Marcha Oceánica\n**Personalizado**",
+    "feat1": "Desde 1 hora",
+    "feat2": "De Primaria a Bachillerato",
+    "feat3": "Adaptado a la edad de cada grupo",
+    "feat4": "Presencial o en línea",
+    "feat5": "Del alumnado al equipo docente",
+    "feat6": "En español, francés o inglés",
+    "seeAll": "Ver todos los talleres"
+  }
+}

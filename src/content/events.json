@@ -1,44 +1,23 @@
 {
   "list": [
     {
-      "externalUrl": "https://www.eventbrite.fr/e/billets-les-4-saisons-de-vivaldi-ave-maria-et-celebres-adagios-1931696168239",
-      "published": true
+      "externalUrl": "https://www.billetweb.fr/la-odisea-azul-navegar-comprender-y-cuidar-el-mar-que-compartimos",
+      "published": true,
+      "language": "es",
+      "format": "mixed"
     },
     {
-      "externalUrl": "https://www.eventbrite.fr/e/billets-tous-eloquents-2026-re-inventer-leloquence-pour-accepter-la-difference-1984119062527",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.eventbrite.co.uk/e/henry-vii-treason-and-trust-tickets-1983072347775",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.billetweb.fr/initiation-a-la-meditation7",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.billetweb.fr/ecologie-mondes-pratiques",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.eventbrite.co.uk/e/spain-festival-of-education-barcelona-tickets-1535670695389",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.eventbrite.es/e/entradas-conferencia-mitologia-en-lart-1984404087043",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.meetup.com/les-maraudeurs-du-coeur/events/313564708/",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.meetup.com/association-sans-murs-paris-15/events/310869216/",
-      "published": true
-    },
-    {
-      "externalUrl": "https://www.eventbrite.es/e/entradas-congreso-lean-design-2026-1982288684818",
-      "published": true
+      "externalUrl": "https://www.helloasso.com/beta/associations/ca-commence-par-moi/evenements/voyage-en-2030-glorieuses-en-ligne-29-12-2026-a-13h",
+      "published": true,
+      "language": "fr",
+      "format": "online",
+      "manual": {
+        "name": "Voyage en 2030 Glorieuses",
+        "startDate": "2026-12-29T13:00",
+        "endDate": "2026-12-29T15:00",
+        "description": "Pendant 2 heures, je vous propose de dessiner avec les autres voyageur⸱euses les contours d’une société plus juste, durable et heureuse.\nPlus d'infos 👇🏾\nVous imaginerez à quoi vos vies ressembleront, depuis l’échelle individuelle jusqu’au niveau sociétal.\n\n🙏🏻 Cet atelier grand public est animé bénévolement par les guides : merci à elleux. 🙏🏽",
+        "image": "/assets/images/events/voyage-en-2030-glorieuses.webp"
+      }
     }
   ]
 }

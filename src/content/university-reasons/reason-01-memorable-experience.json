@@ -1,0 +1,15 @@
+{
+  "title": "Expérience mémorable",
+  "fr": {
+    "title": "Un souvenir **partagé**",
+    "text": "De l'étudiant de première année au directeur des études : même expérience, même langage, même vision systémique de ce qui est en jeu. \n\nPas parce qu'ils y étaient obligés mais parce qu'ils l'ont vécu ensemble."
+  },
+  "en": {
+    "title": "A shared **memory**",
+    "text": "From first-year students to the dean: the same experience, the same language, the same systemic view of what's at stake. \n\nNot because they had to; because they lived it together."
+  },
+  "es": {
+    "title": "Un recuerdo **compartido**",
+    "text": "Del estudiante de primer curso al decano: la misma experiencia, el mismo lenguaje, la misma visión sistémica de lo que está en juego. \n\nNo porque fuera obligatorio; porque lo vivieron juntos."
+  }
+}

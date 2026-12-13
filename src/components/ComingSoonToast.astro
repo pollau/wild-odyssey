@@ -28,9 +28,9 @@ const message = messages[lang] ?? messages.fr;
   const message = toast.dataset.message ?? "Bientôt disponible";
   let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
-  function showToast() {
+  function showToast(texte: string) {
     if (!toast) return;
-    toast.textContent = message;
+    toast.textContent = texte;
     toast.classList.remove("opacity-0", "translate-y-4");
     toast.classList.add("opacity-100", "translate-y-0");
 
@@ -44,7 +44,8 @@ const message = messages[lang] ?? messages.fr;
   document.querySelectorAll("[data-coming-soon]").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
-      showToast();
+      // data-coming-soon="texte" remplace le message par defaut.
+      showToast((el as HTMLElement).dataset.comingSoon || message);
     });
   });
 </script>

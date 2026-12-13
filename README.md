@@ -11,7 +11,7 @@ Site vitrine + agenda pour Wild Odyssey. Généré statiquement avec Astro, héb
 | [Keystatic](https://keystatic.com) | CMS headless — Lionel édite le contenu sans toucher au code |
 | [React](https://react.dev) | Uniquement l'interface d'admin Keystatic (`KeystaticAdmin.tsx`, montée en `client:only`). Aucun autre composant React sur le site |
 | Azure Static Web Apps | Hébergement + preview environments automatiques sur PR |
-| Azure Functions (Node) | API managée `api/` : envoi des leads du formulaire de contact |
+| Azure Functions (Node) | API managée `api/` : envoi par e-mail du formulaire de contact et des inscriptions aux alertes ateliers |
 | SMTP Infomaniak + nodemailer | Transport des emails (pas d'API email tierce) |
 
 ---
@@ -68,6 +68,11 @@ Le formulaire `/contact` poste sur `POST /api/contact`, une Azure Function (`api
 qui valide les champs puis envoie le lead **par SMTP Infomaniak** (`mail.infomaniak.com:587`, nodemailer)
 vers `CONTACT_TO`, avec le `Reply-To` sur l'email du prospect.
 
+Le formulaire « M'alerter des prochains ateliers » de l'agenda (`AlertesAteliers.astro`, ouvert en fenêtre)
+poste sur `POST /api/alertes` (`api/src/functions/alertes.js`) : même SMTP, même `CONTACT_TO`. Lionel reçoit
+chaque inscription par e-mail et gère la liste à la main ; rien n'est envoyé au visiteur. Les outils communs
+aux deux fonctions (validation, limite de débit, SMTP) sont dans `api/src/lib/formulaire.js`.
+
 ### Setup local (une fois)
 
 ```bash
@@ -121,6 +126,7 @@ src/
 │   ├── Footer.astro          # CTA + liens + copyright
 │   ├── LanguagePicker.astro  # Sélecteur de langue (fr/en/es)
 │   ├── ContactForm.astro     # Formulaire de contact + script client (POST /api/contact)
+│   ├── AlertesAteliers.astro # Fenêtre d'inscription aux alertes de l'agenda (POST /api/alertes)
 │   ├── OrganizationSchema.astro # JSON-LD Organization (SEO, sur la homepage)
 │   ├── StatCounter.astro     # Chiffre de la section stats, animé au scroll
 │   ├── EnvBadge.astro        # Pastille d'environnement hors production
@@ -143,13 +149,16 @@ src/
 │   ├── [lang]/index.astro    # Homepage EN/ES (/en, /es)
 │   ├── contact.astro         # Formulaire FR (/contact)
 │   ├── [lang]/contact.astro  # Formulaire EN/ES (/en/contact, /es/contact)
-│   ├── evenements.astro      # Agenda public (/evenements)
+│   ├── events.astro          # Agenda public FR (/events)
+│   ├── [lang]/events.astro   # Agenda public EN/ES (/en/events, /es/events)
 │   └── keystatic/            # Interface CMS (local dev uniquement)
 └── styles/
     ├── global.css            # Variables CSS + reset Tailwind
     └── typography.css        # Polices Fraunces / Aileron (@theme)
 api/                          # Azure Functions (API managée SWA)
 ├── src/functions/contact.js  # POST /api/contact → envoi SMTP du lead
+├── src/functions/alertes.js  # POST /api/alertes → inscription aux alertes ateliers, par e-mail
+├── src/lib/formulaire.js     # Outils communs aux deux formulaires
 ├── host.json                 # Config runtime Functions
 └── local.settings.json       # Secrets SMTP en local (GITIGNORÉ)
 scripts/
@@ -168,7 +177,9 @@ public/
 
 - Locale par défaut : **fr** (pas de préfixe URL — `/`)
 - Autres locales : **en** (`/en/`), **es** (`/es/`)
-- La homepage et la page contact sont traduites. L'agenda (`/evenements`) est FR uniquement.
+- Toutes les pages existent dans les trois langues, adresses en anglais (`/schools`, `/universities`, `/events`).
+  Sur l'agenda, seuls les textes de la page sont traduits : chaque événement reste dans sa langue d'origine.
+  L'ancienne adresse `/evenements` redirige vers `/events` (`public/staticwebapp.config.json`).
 - Une page qui n'existe pas dans les trois langues ne doit **pas** passer `alternates` au `Layout` :
   sans cette prop, aucun `hreflang` n'est émis et le sélecteur de langue pointe vers la racine de
   chaque locale au lieu d'une URL qui renverrait un 404.
@@ -189,7 +200,7 @@ public/
 
 ### Comment ça marche
 
-Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keystatic. Le site récupère automatiquement les infos au build via JSON-LD (le markup structuré que ces plateformes exposent pour Google).
+Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keystatic. Si la plateforme refuse la lecture (HelloAsso répond 403), il remplit les « Infos saisies à la main » de l'événement : chaque champ rempli remplace celui lu sur la plateforme. Le champ « Format » (sur place, en ligne, les deux) corrige celui que déclare la plateforme, pas toujours juste. Le site récupère automatiquement les infos au build via JSON-LD (le markup structuré que ces plateformes exposent pour Google).
 
 **`src/content/events.json`** — un seul fichier, liste de toutes les URLs :
 ```json
@@ -209,6 +220,10 @@ Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keyst
 
 **Données extraites automatiquement** : titre, date début/fin, lieu, description, image.
 
+**Événements passés** : un événement terminé (date de fin, ou de début à défaut) disparaît seul. Il est écarté au build, et un petit script dans la page retire ceux qui se sont terminés depuis le dernier build. Inutile de décocher « Publié ».
+
+**Balisage Google** : chaque événement daté porte un balisage schema.org `Event` (JSON-LD en bas de la page), pour que Google puisse l'afficher dans ses résultats.
+
 ### Workflow Lionel (content manager)
 
 ```
@@ -216,7 +231,7 @@ Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keyst
 2. Commit sur la branche `qa`
 3. GitHub Actions: npm run build (inclut le scraping)
 4. Azure SWA déploie sur l'environnement nommé « qa » (URL stable)
-5. Lionel vérifie /evenements → active published: true si OK
+5. Lionel vérifie /events → active published: true si OK
 6. PR qa → main → merge → prod
 ```
 
@@ -314,7 +329,7 @@ uniquement à relire le résultat.
 - [x] i18n fr/en/es sur la homepage et la page contact
 - [x] **Formulaire de contact** (`/contact`, fr/en/es) → Azure Function + SMTP Infomaniak
       (honeypot anti-spam, rate limit 5/min/IP, plafonds de longueur, Reply-To sur le prospect)
-- [x] Page agenda avec scraping automatique JSON-LD (`/evenements`)
+- [x] Page agenda avec scraping automatique JSON-LD (`/events`, fr/en/es)
 - [x] Header responsive (desktop + mobile burger) avec logo et wordmark
 - [x] **SEO** : titres + meta descriptions par page et par langue, `canonical`, `hreflang`
       (fr/en/es + x-default), JSON-LD Organization, sitemap, `robots.txt`

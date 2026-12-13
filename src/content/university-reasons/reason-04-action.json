@@ -1,0 +1,15 @@
+{
+  "title": "Changer par l'action",
+  "fr": {
+    "title": "Pensé pour **l'international**",
+    "text": "En français, en anglais ou en espagnol. Vos étudiants internationaux vivent la même expérience, dans leur langue de travail. Animé directement dans la langue, jamais traduit à la volée."
+  },
+  "en": {
+    "title": "Built for **international campuses**",
+    "text": "In English, French or Spanish. Your international students live the same experience in their working language. Facilitated directly in each language, never translated on the fly."
+  },
+  "es": {
+    "title": "Pensado para **lo internacional**",
+    "text": "En español, francés o inglés. Su alumnado internacional vive la misma experiencia en su lengua de trabajo. Animado directamente en cada idioma, nunca traducido sobre la marcha."
+  }
+}

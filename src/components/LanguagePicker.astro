@@ -1,23 +1,26 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { LANGUES } from '../i18n/languages';
 
+interface Props {
+    // Header entre 1024 et 1280 px : drapeau seul, rembourrage reduit.
+    compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 const currentLocale = Astro.currentLocale || 'fr';
 
 // Strip locale prefix to get the bare path, then rebuild per locale
 const rawPath = Astro.url.pathname;
 const strippedPath = rawPath.replace(/^\/(en|es)(\/|$)/, '/') || '/';
 
-const languages = {
-  fr: { code: 'fr', flag: 'https://flagcdn.com/w40/fr.png', label: 'FR', name: 'Français' },
-  en: { code: 'en', flag: 'https://flagcdn.com/w40/us.png', label: 'EN', name: 'English (US)' },
-  es: { code: 'es', flag: 'https://flagcdn.com/w40/es.png', label: 'ES', name: 'Español' },
-};
+const languages: Record<string, (typeof LANGUES)[keyof typeof LANGUES]> = LANGUES;
 ---
 
 <div class="relative z-50 lang-picker-component">
-    <button class="lang-toggle flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-full transition-colors backdrop-blur-sm">
+    <button class:list={["lang-toggle flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-full transition-colors backdrop-blur-sm", compact && "lg:max-xl:gap-1.5 lg:max-xl:px-2"]}>
         <img src={languages[currentLocale]?.flag} alt={languages[currentLocale]?.label} class="w-6 h-4 object-cover rounded-sm" />
-        <span class="text-sm font-medium text-black">{languages[currentLocale]?.label}</span>
+        <span class:list={["text-sm font-medium text-black", compact && "lg:max-xl:sr-only"]}>{languages[currentLocale]?.label}</span>
         <svg class="w-4 h-4 text-black transition-transform duration-200 lang-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
     </button>
     

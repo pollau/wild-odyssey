@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./typography.css";
 
+/* L'aide du CMS est stylee en ligne et ne s'affiche pas sur le site : sans
+   cette exclusion, Tailwind y lirait des mots comme "underline" et les
+   ajouterait au CSS du site pour rien. */
+@source not "../keystatic";
+
 @theme {
   --color-orange:      #f05600;
   --color-blue:        #0698c0;
@@ -12,6 +17,11 @@
   --color-surface:     #ffffff;
 
   --font-sans: 'Inter', sans-serif;
+
+  /* Largeur a partir de laquelle les six onglets du header tiennent sur
+     une ligne avec le logo complet (1150 px) ; en dessous, menu burger.
+     Variante nav:, entre lg (1024 px) et xl (1280 px). */
+  --breakpoint-nav: 71.875rem;
 }
 
 html {
