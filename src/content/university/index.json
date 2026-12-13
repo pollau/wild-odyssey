@@ -6,7 +6,15 @@
     "cta": "Explorer les horizons"
   },
   "en": {
-    "titleBase": "Courses give students the keys, **experience makes them want to act**"
+    "titleBase": "Courses give students the keys, **experience makes them want to act**",
+    "body": "The wonder that brings a whole cohort on board. Workshops on climate, the ocean and biodiversity where your students work things out for themselves, then choose their first actions together.\n\nFor your students and your staff, in English, French or Spanish, with methodologies developed by recognised NGOs. \n\nA highlight for your sustainability strategy, your students' sustainability skills or the THE Impact Rankings.\n",
+    "tagline": "**We've got the map, YOU  choose the course.**",
+    "cta": "Explore the horizon"
   },
-  "es": {}
+  "es": {
+    "title": "La clase da las claves, **la experiencia da las ganas de actuar**",
+    "body": "El asombro que se lleva a toda una promoción. Talleres sobre clima, océano y biodiversidad en los que sus estudiantes comprenden por sí mismos y eligen juntos sus primeras acciones.\n\nPara su alumnado y para sus equipos, en español, francés o inglés, con metodologías impulsadas por ONG reconocidas. \n\nUn momento clave para dar vida a los ODS de sus titulaciones, a su plan de sostenibilidad o a su posición en el ranking THE Impact.\n",
+    "tagline": "Tenemos el mapa, **ustedes eligen el rumbo.**",
+    "cta": "Hablemos"
+  }
 }
