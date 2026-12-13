@@ -197,16 +197,17 @@ function getSource(url: string): string {
 <Layout title={plainText(t(lang, "seo.events.title"))} description={plainText(t(lang, "seo.events.description")) || undefined} alternates>
   <main class="pt-[64px] lg:pt-[80px] min-h-screen bg-white">
 
-    <!-- Hero : fond vert et polices de la page d accueil -->
+    <!-- Hero : meme charte que l en-tete de la section Nos thematiques de
+         la page d accueil (fond vert, pastille, texte centre), titre en orange. -->
     <section class="bg-[#e8f5e5] py-10 lg:py-14">
-      <div class="max-w-7xl mx-auto px-6 lg:px-8">
-        <p class="text-[13px] font-semibold tracking-widest uppercase text-[#0698c0] mb-2">
-          <RichText text={t(lang, "events.eyebrow")} />
-        </p>
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col gap-4 lg:gap-5 items-center text-center">
+        <div class="bg-[rgba(6,152,192,0.15)] px-6 h-[44px] flex items-center justify-center rounded-full">
+          <span class="text-[#0698c0] text-[14px] lg:text-[15px] font-semibold"><RichText text={t(lang, "events.eyebrow")} /></span>
+        </div>
         <h1 class="font-fraunces text-[28px] lg:text-[38px] font-semibold text-[#f05600] leading-tight">
           <RichText text={t(lang, "events.title")} />
         </h1>
-        <p class="font-aileron mt-3 text-[15px] lg:text-[17px] text-[#3b3b3b] max-w-xl">
+        <p class="font-aileron text-[15px] lg:text-[17px] font-medium text-black max-w-xl">
           <RichText text={t(lang, "events.subtitle")} />
         </p>
       </div>
