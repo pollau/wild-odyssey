@@ -9,7 +9,11 @@
     "headerEducation": "Éducation",
     "headerSchools": "Écoles",
     "headerHigherEd": "Enseignement supérieur",
-    "headerEvents": "Événements"
+    "headerEvents": "Événements",
+    "headerThemes": "Thématiques",
+    "headerPartners": "Nos partenaires",
+    "headerAbout": "À propos",
+    "headerSoon": "On est sur le dossier !"
   },
   "en": {
     "headerCta": "Contact me",
@@ -21,7 +25,11 @@
     "headerEducation": "Education",
     "headerSchools": "Schools",
     "headerHigherEd": "Higher education",
-    "headerEvents": "Events"
+    "headerEvents": "Events",
+    "headerThemes": "Themes",
+    "headerPartners": "Our partners",
+    "headerAbout": "About us",
+    "headerSoon": "We're working on it!"
   },
   "es": {
     "headerCta": "Contacto",
@@ -33,7 +41,11 @@
     "headerEducation": "Educación",
     "headerSchools": "Escuelas",
     "headerHigherEd": "Educación superior",
-    "headerEvents": "Eventos"
+    "headerEvents": "Eventos",
+    "headerThemes": "Temáticas",
+    "headerPartners": "Nuestros socios",
+    "headerAbout": "Sobre nosotros",
+    "headerSoon": "¡Estamos en ello!"
   },
   "contactEmail": "lionel.raybaud@wildodyssey.org"
 }

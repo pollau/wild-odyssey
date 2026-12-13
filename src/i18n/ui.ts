@@ -39,6 +39,10 @@ export const ui = {
     "nav.schools": lang(footerUi, "fr", "headerSchools"),
     "nav.higherEd": lang(footerUi, "fr", "headerHigherEd"),
     "nav.events": lang(footerUi, "fr", "headerEvents"),
+    "nav.themes": lang(footerUi, "fr", "headerThemes"),
+    "nav.partners": lang(footerUi, "fr", "headerPartners"),
+    "nav.about": lang(footerUi, "fr", "headerAbout"),
+    "nav.soon": lang(footerUi, "fr", "headerSoon"),
 
     "contact.title": lang(contactUi, "fr", "title"),
     "contact.subtitle": lang(contactUi, "fr", "subtitle"),
@@ -113,6 +117,10 @@ export const ui = {
     "nav.schools": lang(footerUi, "en", "headerSchools"),
     "nav.higherEd": lang(footerUi, "en", "headerHigherEd"),
     "nav.events": lang(footerUi, "en", "headerEvents"),
+    "nav.themes": lang(footerUi, "en", "headerThemes"),
+    "nav.partners": lang(footerUi, "en", "headerPartners"),
+    "nav.about": lang(footerUi, "en", "headerAbout"),
+    "nav.soon": lang(footerUi, "en", "headerSoon"),
 
     "contact.title": lang(contactUi, "en", "title"),
     "contact.subtitle": lang(contactUi, "en", "subtitle"),
@@ -187,6 +195,10 @@ export const ui = {
     "nav.schools": lang(footerUi, "es", "headerSchools"),
     "nav.higherEd": lang(footerUi, "es", "headerHigherEd"),
     "nav.events": lang(footerUi, "es", "headerEvents"),
+    "nav.themes": lang(footerUi, "es", "headerThemes"),
+    "nav.partners": lang(footerUi, "es", "headerPartners"),
+    "nav.about": lang(footerUi, "es", "headerAbout"),
+    "nav.soon": lang(footerUi, "es", "headerSoon"),
 
     "contact.title": lang(contactUi, "es", "title"),
     "contact.subtitle": lang(contactUi, "es", "subtitle"),

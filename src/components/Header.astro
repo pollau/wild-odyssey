@@ -16,6 +16,11 @@ const education = [
   { href: `${prefix}/universities`, cle: "nav.higherEd" as const },
 ];
 const evenements = { href: `${prefix}/events`, cle: "nav.events" as const };
+// Onglets des pages en preparation : grises et pas cliquables. Une bulle
+// le dit au survol, au clavier ou au toucher. Quand une page existe, son
+// onglet devient un lien comme les autres.
+const aVenir = ["nav.themes", "nav.partners", "nav.about"] as const;
+const bientot = t(lang, "nav.soon");
 
 // Page courante, pour souligner le public ou l on se trouve. On compare les
 // chemins sans leur barre finale, qu Astro ajoute ou non selon la route.
@@ -27,7 +32,7 @@ const dansEducation = education.some((p) => estCourant(p.href));
 // dorment : sans cela l onglet actif serait plus haut que les autres, sa
 // bordure poussant son texte vers le haut.
 const onglet = (actif: boolean) => [
-  "text-[16px] font-semibold whitespace-nowrap transition-colors border-b-2 pb-0.5",
+  "text-[15px] font-semibold whitespace-nowrap transition-colors border-b-2 pb-0.5",
   actif ? "text-[#f05600] border-[#f05600]" : "text-black border-transparent hover:text-[#f05600]",
 ];
 const lienMobile = (actif: boolean) => [
@@ -47,9 +52,11 @@ const lienMobile = (actif: boolean) => [
 
       <!-- Onglets, centres dans l espace laisse entre le logo et les
            utilitaires. Le decalage vertical aligne le texte sur le mot
-           Wild Odyssey. Sous 1024 px, trois onglets et les utilitaires ne
-           tiennent pas sur une ligne : le menu burger prend le relais. -->
-      <nav class="hidden lg:flex flex-1 items-center justify-center gap-10 translate-y-[4px]" aria-label="Navigation principale">
+           Wild Odyssey. Sous 1280 px, les six onglets et les utilitaires ne
+           tiennent pas sur une ligne : le menu burger prend le relais. Texte
+           et espaces sont resserres pour que le francais, le plus long,
+           tienne des 1280 px ; le site ne s elargit plus au dela. -->
+      <nav class="hidden xl:flex flex-1 items-center justify-center gap-5 translate-y-[4px]" aria-label="Navigation principale">
         <a href={accueil.href} aria-current={estCourant(accueil.href) ? "page" : undefined} class:list={onglet(estCourant(accueil.href))}>
           <RichText text={t(lang, accueil.cle)} />
         </a>
@@ -87,10 +94,30 @@ const lienMobile = (actif: boolean) => [
         <a href={evenements.href} aria-current={estCourant(evenements.href) ? "page" : undefined} class:list={onglet(estCourant(evenements.href))}>
           <RichText text={t(lang, evenements.cle)} />
         </a>
+
+        {aVenir.map((cle) => (
+          <div class="bientot relative">
+            <button
+              type="button"
+              aria-disabled="true"
+              aria-describedby={`bientot-${cle}`}
+              class="bientot-btn text-[15px] font-semibold whitespace-nowrap border-b-2 border-transparent pb-0.5 text-black/40 cursor-default"
+            >
+              <RichText text={t(lang, cle)} />
+            </button>
+            <span
+              id={`bientot-${cle}`}
+              role="tooltip"
+              class="bientot-bulle absolute left-1/2 -translate-x-1/2 top-full mt-3 whitespace-nowrap rounded-md bg-[#1e1e1e] px-3 py-1.5 text-[13px] font-medium text-white shadow-lg pointer-events-none"
+            >
+              <RichText text={bientot} />
+            </span>
+          </div>
+        ))}
       </nav>
 
       <!-- Utilitaires, groupes a droite -->
-      <div class="hidden lg:flex items-center gap-10 shrink-0">
+      <div class="hidden xl:flex items-center gap-6 shrink-0">
 
         <!-- Language picker -->
         <div class="border border-[#f05600] rounded-full px-3 py-1.5 bg-[rgba(240,86,0,0.15)] flex items-center gap-2">
@@ -107,7 +134,7 @@ const lienMobile = (actif: boolean) => [
       </div>
 
       <!-- Mobile burger -->
-      <button id="mobile-menu-btn" class="lg:hidden p-2 text-black" aria-label="Menu">
+      <button id="mobile-menu-btn" class="xl:hidden p-2 text-black" aria-label="Menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
@@ -117,7 +144,7 @@ const lienMobile = (actif: boolean) => [
 
   <!-- Menu burger (telephone et tablette) : pas de survol au doigt, les
        deux pages de l onglet Education sont donc affichees sous son nom. -->
-  <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-[#d9d9d9] px-6 py-4 space-y-4">
+  <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-[#d9d9d9] px-6 py-4 space-y-4">
     <LanguagePicker />
     <a href={accueil.href} aria-current={estCourant(accueil.href) ? "page" : undefined} class:list={lienMobile(estCourant(accueil.href))}>
       <RichText text={t(lang, accueil.cle)} />
@@ -137,6 +164,11 @@ const lienMobile = (actif: boolean) => [
     <a href={evenements.href} aria-current={estCourant(evenements.href) ? "page" : undefined} class:list={lienMobile(estCourant(evenements.href))}>
       <RichText text={t(lang, evenements.cle)} />
     </a>
+    {aVenir.map((cle) => (
+      <button type="button" aria-disabled="true" data-coming-soon={bientot} class="block text-left text-[16px] font-semibold text-black/40 cursor-default">
+        <RichText text={t(lang, cle)} />
+      </button>
+    ))}
     <a href={`${prefix}/contact`} class="block w-full bg-[#f05600] text-white text-center font-semibold py-3 rounded-[7px]"><RichText text={t(lang, "nav.cta")} /></a>
   </div>
 </header>
@@ -154,7 +186,19 @@ const lienMobile = (actif: boolean) => [
   .edu[data-open] .edu-arrow {
     transform: rotate(180deg);
   }
+  /* Bulle des onglets a venir : cachee, montree au survol, au focus
+     clavier, ou apres un toucher (data-open, pose par le script). */
+  .bientot-bulle {
+    display: none;
+  }
+  .bientot:focus-within .bientot-bulle,
+  .bientot[data-open] .bientot-bulle {
+    display: block;
+  }
   @media (hover: hover) {
+    .bientot:hover .bientot-bulle {
+      display: block;
+    }
     .edu:hover .edu-panel {
       display: block;
     }
@@ -199,4 +243,18 @@ const lienMobile = (actif: boolean) => [
       }
     });
   }
+
+  // Onglets a venir : un toucher montre la bulle, un toucher ailleurs ou la
+  // souris qui s en va la cache. Le bouton ne mene nulle part.
+  const aVenir = [...document.querySelectorAll<HTMLElement>(".bientot")];
+  for (const el of aVenir) {
+    el.querySelector("button")?.addEventListener("click", () => {
+      for (const autre of aVenir) if (autre !== el) autre.removeAttribute("data-open");
+      el.toggleAttribute("data-open");
+    });
+    el.addEventListener("mouseleave", () => el.removeAttribute("data-open"));
+  }
+  document.addEventListener("click", (e) => {
+    for (const el of aVenir) if (!el.contains(e.target as Node)) el.removeAttribute("data-open");
+  });
 </script>
