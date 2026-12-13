@@ -165,11 +165,23 @@ function getSource(url: string): string {
                 <!-- Image -->
                 <div class="relative h-48 overflow-hidden bg-[#f0f4f8]">
                   {event.image ? (
-                    <img
-                      src={event.image}
-                      alt={event.name ?? ""}
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <Fragment>
+                      <!-- Les visuels d evenement portent souvent du texte :
+                           l image est montree en entiere, sans recadrage ni
+                           zoom au survol. Les bandes laissees vides sont
+                           remplies par la meme image, floutee. -->
+                      <img
+                        src={event.image}
+                        alt=""
+                        aria-hidden="true"
+                        class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
+                      />
+                      <img
+                        src={event.image}
+                        alt={event.name ?? ""}
+                        class="relative w-full h-full object-contain"
+                      />
+                    </Fragment>
                   ) : (
                     <div class="w-full h-full flex items-center justify-center">
                       <svg class="w-12 h-12 text-[#c8d8e8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
