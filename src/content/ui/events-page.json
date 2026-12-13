@@ -1,7 +1,7 @@
 {
   "fr": {
     "eyebrow": "Prochains événements",
-    "title": "L'Agenda Wild Odyssey",
+    "title": "**L'Agenda Wild Odyssey**",
     "subtitle": "Des ateliers ouverts à tous, en ligne ou à Barcelone, pour comprendre le vivant et passer à l'action.",
     "emptyTitle": "Aucun événement à venir pour le moment.",
     "emptyBody": "Revenez bientôt ou",
@@ -29,7 +29,7 @@
   },
   "en": {
     "eyebrow": "Upcoming events",
-    "title": "The Wild Odyssey Calendar",
+    "title": "**The Wild Odyssey Calendar**",
     "subtitle": "Workshops open to everyone, online or in Barcelona, to understand the living world and take action.",
     "emptyTitle": "No workshops scheduled right now. The next one is on its way: be the first to know.",
     "dateTbc": "Date to be confirmed",
@@ -55,7 +55,7 @@
   },
   "es": {
     "eyebrow": "Próximos eventos",
-    "title": "La agenda de Wild Odyssey",
+    "title": "**La agenda de Wild Odyssey**",
     "subtitle": "Talleres abiertos a todo el mundo, en línea o en Barcelona, para entender lo vivo y pasar a la acción.",
     "emptyTitle": "Por ahora no hay talleres programados. El próximo ya se está preparando: recibir la alerta es la mejor forma de no perdérselo.",
     "dateTbc": "Fecha por confirmar",
