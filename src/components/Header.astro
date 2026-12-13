@@ -45,21 +45,21 @@ const lienMobile = (actif: boolean) => [
   <div class="max-w-7xl mx-auto px-6 lg:px-8">
     <div class="flex items-center justify-between h-[64px] lg:h-[80px]">
 
-      <!-- Entre 1150 et 1280 px, le nom est masque pour laisser la place aux
-           six onglets : le symbole seul suffit. Le lien porte donc lui meme
-           son nom accessible. -->
+      <!-- Entre 1024 et 1280 px, le header est en version compacte pour que
+           les six onglets tiennent : drapeau sans le code de langue, bouton
+           et espaces resserres, et sous 1200 px nom du logo masque (le
+           symbole seul suffit). Le lien du logo porte donc lui meme son nom
+           accessible. -->
       <a href={`${prefix}/`} aria-label="Wild Odyssey" class="flex items-center gap-6 shrink-0">
         <img src="/assets/images/brand/logo-symbol.png" alt="" class="h-[48px] lg:h-[58px] w-auto" />
-        <img src="/assets/images/brand/logo-text.png" alt="" class="h-[15px] lg:h-[18px] w-auto mt-[3px] lg:mt-1 nav:max-xl:hidden" />
+        <img src="/assets/images/brand/logo-text.png" alt="" class="h-[15px] lg:h-[18px] w-auto mt-[3px] lg:mt-1 lg:max-[1200px]:hidden" />
       </a>
 
       <!-- Onglets, centres dans l espace laisse entre le logo et les
            utilitaires. Le decalage vertical aligne le texte sur le mot
-           Wild Odyssey. Sous 1150 px (variante nav:, voir global.css), les
-           six onglets et les utilitaires ne tiennent pas sur une ligne : le
-           menu burger prend le relais. Texte et espaces sont resserres pour
-           que le francais, le plus long, tienne. -->
-      <nav class="hidden nav:flex flex-1 items-center justify-center gap-5 translate-y-[4px]" aria-label="Navigation principale">
+           Wild Odyssey. Sous 1024 px, les six onglets et les utilitaires ne
+           tiennent pas sur une ligne : le menu burger prend le relais. -->
+      <nav class="hidden lg:flex flex-1 items-center justify-center gap-5 lg:max-xl:gap-4 translate-y-[4px]" aria-label="Navigation principale">
         <a href={accueil.href} aria-current={estCourant(accueil.href) ? "page" : undefined} class:list={onglet(estCourant(accueil.href))}>
           <RichText text={t(lang, accueil.cle)} />
         </a>
@@ -120,24 +120,24 @@ const lienMobile = (actif: boolean) => [
       </nav>
 
       <!-- Utilitaires, groupes a droite -->
-      <div class="hidden nav:flex items-center gap-6 shrink-0">
+      <div class="hidden lg:flex items-center gap-6 lg:max-xl:gap-3 shrink-0">
 
         <!-- Language picker -->
-        <div class="border border-[#f05600] rounded-full px-3 py-1.5 bg-[rgba(240,86,0,0.15)] flex items-center gap-2">
-          <LanguagePicker />
+        <div class="border border-[#f05600] rounded-full px-3 lg:max-xl:px-0.5 py-1.5 bg-[rgba(240,86,0,0.15)] flex items-center gap-2">
+          <LanguagePicker compact />
         </div>
 
         <!-- CTA -->
         <a
           href={`${prefix}/contact`}
-          class="bg-[#f05600] text-white text-[16px] font-semibold px-6 h-[50px] flex items-center justify-center rounded-[7px] hover:bg-orange-700 transition-colors whitespace-nowrap"
+          class="bg-[#f05600] text-white text-[16px] lg:max-xl:text-[15px] font-semibold px-6 lg:max-xl:px-4 h-[50px] flex items-center justify-center rounded-[7px] hover:bg-orange-700 transition-colors whitespace-nowrap"
         >
           <RichText text={t(lang, "nav.cta")} />
         </a>
       </div>
 
       <!-- Mobile burger -->
-      <button id="mobile-menu-btn" class="nav:hidden p-2 text-black" aria-label="Menu">
+      <button id="mobile-menu-btn" class="lg:hidden p-2 text-black" aria-label="Menu">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
@@ -147,7 +147,7 @@ const lienMobile = (actif: boolean) => [
 
   <!-- Menu burger (telephone et tablette) : pas de survol au doigt, les
        deux pages de l onglet Education sont donc affichees sous son nom. -->
-  <div id="mobile-menu" class="hidden nav:hidden bg-white border-t border-[#d9d9d9] px-6 py-4 space-y-4">
+  <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-[#d9d9d9] px-6 py-4 space-y-4">
     <LanguagePicker />
     <a href={accueil.href} aria-current={estCourant(accueil.href) ? "page" : undefined} class:list={lienMobile(estCourant(accueil.href))}>
       <RichText text={t(lang, accueil.cle)} />
