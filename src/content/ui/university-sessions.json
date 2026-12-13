@@ -20,11 +20,13 @@
     "seeAll": "see all workshops"
   },
   "es": {
+    "heading": "Workshop · Masterclasses · Marcha Oceánica\n**Personalizado**",
     "feat1": "Desde 1 hora hasta una semana completa",
     "feat2": "Universidades, escuelas de negocios y centros de educación superior",
     "feat3": "Adaptado a la especialización del plan de estudios",
     "feat4": "Presencial o en línea",
     "feat5": "Del alumnado al personal",
-    "feat6": "En español, francés o inglés"
+    "feat6": "En español, francés o inglés",
+    "seeAll": "Ver todos los talleres"
   }
 }
