@@ -2,29 +2,35 @@
 // Intro de section, boite des six pictogrammes, puis cartes de sessions.
 //
 // Les six pictogrammes sont apparies a leurs libelles ici : les icones sont
-// des assets fixes, seuls les libelles viennent du CMS.
+// des assets fixes, seuls les libelles viennent du CMS. Une page peut
+// remplacer certaines icones (prop icons), comme les pages ecoles et
+// enseignement superieur.
 import RichText from "../RichText.astro";
 import RichBody from "../RichBody.astro";
 import { langBlock } from "../../i18n/langBlock";
 import { plainText } from "../../i18n/richText";
 import { SESSION_IMAGES } from "../../content/sessionImages";
 
+type Feature = "feat1" | "feat2" | "feat3" | "feat4" | "feat5" | "feat6";
+
 interface Props {
   chrome: Record<string, string>;
   cards: { id: string; data: Record<string, unknown> }[];
   lang: string;
+  icons?: Partial<Record<Feature, string>>;
 }
 
-const { chrome, cards, lang } = Astro.props;
+const { chrome, cards, lang, icons = {} } = Astro.props;
 
-const features = [
-  { icon: "/assets/figma/icon-clock.svg", label: chrome.feat1 },
-  { icon: "/assets/figma/icon-organic.svg", label: chrome.feat2 },
-  { icon: "/assets/figma/icon-customize.svg", label: chrome.feat3 },
-  { icon: "/assets/figma/icon-online.svg", label: chrome.feat4 },
-  { icon: "/assets/figma/icon-leader.svg", label: chrome.feat5 },
-  { icon: "/assets/figma/icon-organization.svg", label: chrome.feat6 },
-];
+const ICONES: Record<Feature, string> = {
+  feat1: "/assets/figma/icon-clock.svg",
+  feat2: "/assets/figma/icon-organic.svg",
+  feat3: "/assets/figma/icon-customize.svg",
+  feat4: "/assets/figma/icon-online.svg",
+  feat5: "/assets/figma/icon-leader.svg",
+  feat6: "/assets/figma/icon-organization.svg",
+};
+const features = (Object.keys(ICONES) as Feature[]).map((k) => ({ icon: icons[k] ?? ICONES[k], label: chrome[k] }));
 
 // Meme convention que les thematiques : le rang est dans le nom de fichier,
 // et la photo se retrouve sans ce rang.

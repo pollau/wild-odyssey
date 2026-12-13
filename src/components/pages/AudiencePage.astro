@@ -33,6 +33,13 @@ const { audience, lang } = Astro.props;
 
 // Tout ce qui distingue un public d'un autre. Les noms de collections restent
 // ecrits en toutes lettres pour qu'Astro en connaisse le type.
+// Icones propres aux pages ecoles et enseignement superieur, dans la boite
+// des six pictogrammes : une ecole pour les niveaux, la Terre pour les langues.
+const ICONES_EDUCATION = {
+  feat2: "/assets/icons/icon-school.svg",
+  feat6: "/assets/icons/icon-worldwide.svg",
+};
+
 const PUBLICS = {
   university: {
     intro: "university",
@@ -67,7 +74,7 @@ const stats = langBlock(statsUi, lang);
   <main class="pt-[80px]">
     <Hero intro={langBlock(intro, lang)} ctaHref="#reasons" />
     <Thematics chrome={langBlock(p.ui.thematics, lang)} cards={thematics} lang={lang} />
-    <Sessions chrome={langBlock(p.ui.sessions, lang)} cards={sessions} lang={lang} />
+    <Sessions chrome={langBlock(p.ui.sessions, lang)} cards={sessions} lang={lang} icons={ICONES_EDUCATION} />
     <Stats chrome={stats} />
     <Reasons chrome={langBlock(p.ui.reasons, lang)} badgeScience={stats.badgeScience} cards={reasons} lang={lang} />
   </main>
