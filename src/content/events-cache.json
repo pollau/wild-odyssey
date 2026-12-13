@@ -1,13 +1,14 @@
 {
   "https://www.billetweb.fr/la-odisea-azul-navegar-comprender-y-cuidar-el-mar-que-compartimos": {
     "name": "La Odisea Azul : Navegar, comprender y cuidar el mar que compartimos",
-    "startDate": "2027-01-20T18:00:00.000Z",
-    "endDate": "2027-01-20T19:30:00.000Z",
-    "venue": "",
-    "city": null,
-    "country": null,
+    "startDate": "2027-01-20T17:55:00.000Z",
+    "endDate": "2027-01-20T19:35:00.000Z",
+    "venue": "Escuela Náutica Neptuno",
+    "city": "Barcelona",
+    "country": "BARCELONA",
+    "attendanceMode": "offline",
     "description": "La Odisea Azul · Masterclass interactiva sobre el mar y la vela ¿Qué parte del oxígeno que respiras viene del océano? ¿Un velero deja huella en el mar? ¿Y qué puedes hacer tú, navegues o no? Si no tienes las respuestas, perfecto: para eso está La Odisea Azul. Una masterclass interactiva en forma de quiz. Respondes desde tu móvil, en directo, y cada pregunta abre una historia del mar: lo que pasa bajo la superficie, lo que deja el paso de un barco y lo que cambia cuando decidimos actuar. En 90 minutos recorremos juntos: 1) El estado de nuestros océanos 2) El impacto de la navegación a vela 3) Qué podemos hacer, a bordo y en tierra Aquí nadie suspende: se aprende, se ríe y se compite un poco. ¡Y hay muchos regalos en juego! Y la fecha no es casual. Del 11 al 22 de enero, en Nueva York, se celebra la primera COP del Tratado de Alta Mar: el primer acuerdo mundial para proteger la vida en aguas internacionales, casi la mitad del planeta. Mientras allí se decide el futuro del océano, aquí lo celebramos a nuestra manera. :) Te guía Lionel, buceador y marinero profesional formado en biología marina. Creador de experiencias y fundador de Wild Odyssey, donde diseña formatos a medida para empresas. Lo tiene claro: la transición ecológica se vive con una sonrisa, nunca desde la culpa. - Miércoles 20 de enero de 2027, de 19:00 a 20:30 en castellano - Presencial en Neptuno Escuela Náutica Barcelona u online - Abierto a todo el mundo: navegantes, curiosos, familias, equipos Una experiencia creada por Wild Odyssey y organizada por Neptuno Escuela Náutica. Más información: wildodyssey.org ¿Te subes a bordo? ⛵",
     "image": "https://www.billetweb.fr/files/page/thumb/la-odisea-azul-navegar-comprender-y-cuidar-el-mar-que-compartimos.png?v=1796654151",
-    "scrapedAt": "2026-12-07T20:45:56.108Z"
+    "scrapedAt": "2026-12-13T16:24:28.010Z"
   }
 }

@@ -73,6 +73,18 @@ function extractLocation(locationObj) {
   return { venue: venue ?? null, city: city ?? null, country: country?.toUpperCase() ?? null };
 }
 
+// schema.org : OfflineEventAttendanceMode, OnlineEventAttendanceMode ou
+// MixedEventAttendanceMode. Pas toujours juste (BilletWeb declare « sur
+// place » un evenement qui vend aussi des billets en ligne) : Keystatic
+// permet de le corriger evenement par evenement.
+function attendanceMode(ld) {
+  const mode = String(ld.eventAttendanceMode ?? '');
+  if (mode.endsWith('MixedEventAttendanceMode')) return 'mixed';
+  if (mode.endsWith('OnlineEventAttendanceMode')) return 'online';
+  if (mode.endsWith('OfflineEventAttendanceMode')) return 'offline';
+  return null;
+}
+
 function ogMeta(html, prop) {
   return html.match(new RegExp(`<meta[^>]+property="${prop}"[^>]+content="([^"]+)"`))?.[1]
     ?? html.match(new RegExp(`<meta[^>]+content="([^"]+)"[^>]+property="${prop}"`))?.[1]
@@ -127,6 +139,7 @@ for (const { externalUrl, manual } of events) {
         startDate:   eventLd.startDate ?? null,
         endDate:     eventLd.endDate ?? null,
         venue, city, country,
+        attendanceMode: attendanceMode(eventLd),
         description: decodeHtmlEntities(eventLd.description ?? null),
         image:       ogImage ?? ldImage,
         scrapedAt:   new Date().toISOString(),

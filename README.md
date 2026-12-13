@@ -192,7 +192,7 @@ public/
 
 ### Comment ça marche
 
-Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keystatic. Si la plateforme refuse la lecture (HelloAsso répond 403), il remplit les « Infos saisies à la main » de l'événement : chaque champ rempli remplace celui lu sur la plateforme. Le site récupère automatiquement les infos au build via JSON-LD (le markup structuré que ces plateformes exposent pour Google).
+Lionel colle juste l'URL d'un événement Eventbrite/BilletWeb/Meetup dans Keystatic. Si la plateforme refuse la lecture (HelloAsso répond 403), il remplit les « Infos saisies à la main » de l'événement : chaque champ rempli remplace celui lu sur la plateforme. Le champ « Format » (sur place, en ligne, les deux) corrige celui que déclare la plateforme, pas toujours juste. Le site récupère automatiquement les infos au build via JSON-LD (le markup structuré que ces plateformes exposent pour Google).
 
 **`src/content/events.json`** — un seul fichier, liste de toutes les URLs :
 ```json

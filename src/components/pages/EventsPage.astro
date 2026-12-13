@@ -30,7 +30,7 @@ type Manual = {
   description?: string | null;
   image?: string | null;
 };
-type EventEntry = { externalUrl: string; published: boolean; language?: string; manual?: Manual };
+type EventEntry = { externalUrl: string; published: boolean; language?: string; format?: string; manual?: Manual };
 type CacheEntry = {
   name?: string | null;
   startDate?: string | null;
@@ -38,6 +38,7 @@ type CacheEntry = {
   venue?: string | null;
   city?: string | null;
   country?: string | null;
+  attendanceMode?: string | null;
   description?: string | null;
   image?: string | null;
 };
@@ -52,16 +53,18 @@ function parisVersIso(local: string | null | undefined): string | null {
   return new Date(commeUtc.getTime() - (vu(TZ) - vu("UTC"))).toISOString();
 }
 
-function formatLocation(city: string | null | undefined, country: string | null | undefined): string | null {
-  if (!city && !country) return null;
+function formatLocation(venue: string | null | undefined, city: string | null | undefined, country: string | null | undefined): string | null {
   let countryLabel = country ?? null;
   if (countryLabel && countryLabel.length === 2) {
     try {
       countryLabel = new Intl.DisplayNames([lang], { type: "region" }).of(countryLabel) ?? countryLabel;
     } catch {}
   }
-  if (city && countryLabel) return `${city}, ${countryLabel}`;
-  return city ?? countryLabel ?? null;
+  const parties: string[] = [];
+  for (const p of [venue, city, countryLabel]) {
+    if (p && !parties.some((q) => q.toLowerCase() === p.toLowerCase())) parties.push(p);
+  }
+  return parties.length ? parties.join(", ") : null;
 }
 
 const cache = cacheData as Record<string, CacheEntry>;
@@ -73,13 +76,16 @@ const events = allEvents
   .map((e) => {
     const lu = cache[e.externalUrl] ?? {};
     const m = e.manual ?? {};
+    // Le format choisi dans Keystatic l emporte sur celui de la plateforme.
+    const mode = e.format && e.format !== "auto" ? e.format : (lu.attendanceMode ?? null);
     return {
       externalUrl: e.externalUrl,
       langue: estCodeLangue(e.language) ? LANGUES[e.language] : null,
       name: m.name || lu.name,
       startDate: parisVersIso(m.startDate) ?? lu.startDate,
       endDate: parisVersIso(m.endDate) ?? lu.endDate,
-      location: m.city || formatLocation(lu.city, lu.country),
+      location: mode === "online" ? null : m.city || formatLocation(lu.venue, lu.city, lu.country),
+      online: mode === "online" || mode === "mixed",
       description: m.description || lu.description,
       image: m.image || lu.image,
     };
@@ -240,15 +246,28 @@ function getSource(url: string): string {
                     )}
                   </div>
 
-                  <!-- Location -->
-                  {event.location && (
-                    <span class="flex items-center gap-1.5 text-[13px] text-gray-500">
-                      <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      {event.location}
-                    </span>
+                  <!-- Ou : un repere pour le lieu, un ecran pour l en ligne.
+                       Un evenement sur place et en ligne a les deux. -->
+                  {(event.location || event.online) && (
+                    <div class="flex flex-col gap-1">
+                      {event.location && (
+                        <span class="flex items-center gap-1.5 text-[13px] text-gray-500">
+                          <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          {event.location}
+                        </span>
+                      )}
+                      {event.online && (
+                        <span class="flex items-center gap-1.5 text-[13px] text-gray-500">
+                          <svg class="w-3.5 h-3.5 shrink-0 text-[#0698c0]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          <RichText text={t(lang, "events.online")} />
+                        </span>
+                      )}
+                    </div>
                   )}
 
                   <!-- CTA + source -->

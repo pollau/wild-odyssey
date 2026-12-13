@@ -359,6 +359,17 @@ export default config({
                             ],
                             defaultValue: 'none',
                         }),
+                        format: fields.select({
+                            label: '📍 Format',
+                            description: "Sur place, en ligne, ou les deux. « Selon la plateforme » reprend ce qu'elle déclare, ce qui n'est pas toujours juste : BilletWeb peut annoncer sur place un événement qui vend aussi des billets en ligne.",
+                            options: [
+                                { label: 'Selon la plateforme', value: 'auto' },
+                                { label: 'Sur place', value: 'offline' },
+                                { label: 'En ligne', value: 'online' },
+                                { label: 'Sur place et en ligne', value: 'mixed' },
+                            ],
+                            defaultValue: 'auto',
+                        }),
                         // Certaines plateformes (HelloAsso) refusent que le site lise
                         // l'evenement : ces champs prennent alors le relais. Ils
                         // servent aussi a corriger une info mal lue.
@@ -366,7 +377,7 @@ export default config({
                             name:        fields.text({ label: 'Titre' }),
                             startDate:   fields.datetime({ label: 'Début', description: 'Heure de Paris.' }),
                             endDate:     fields.datetime({ label: 'Fin', description: 'Heure de Paris.' }),
-                            city:        fields.text({ label: 'Lieu', description: "Affiché tel quel sous la description." }),
+                            city:        fields.text({ label: 'Lieu', description: "Affiché tel quel sous la description, sauf pour un événement en ligne seulement." }),
                             description: fields.text({ label: 'Description', multiline: true }),
                             image:       fields.url({ label: "Adresse de l'image", description: "Sur la page de l'événement, clic droit sur l'image puis « Copier l'adresse de l'image »." }),
                         }, {
@@ -397,6 +408,7 @@ export default config({
                     dateTbcShort: champLigne('Date inconnue, version courte', 'Dans la petite case de la date.'),
                     register: champLigne("Bouton d'inscription", 'Sur chaque événement.'),
                     via: champLigne('Mot avant le nom de la plateforme', 'Sous le bouton, par exemple « via BilletWeb ».'),
+                    online: champLigne('Mention en ligne', "Sous un événement en ligne, à côté de l'icône d'écran."),
                     ctaTitle: champLigne('Bloc du bas, titre'),
                     ctaBody: champMultiligne('Bloc du bas, texte'),
                     ctaBtn: champLigne('Bloc du bas, bouton', 'Il mène à la page de contact.'),
