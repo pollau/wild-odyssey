@@ -410,7 +410,7 @@ export default config({
                     register: champLigne("Bouton d'inscription", 'Sur chaque événement.'),
                     via: champLigne('Mot avant le nom de la plateforme', 'Sous le bouton, par exemple « via BilletWeb ».'),
                     online: champLigne('Mention en ligne', "Sous un événement en ligne, à côté de l'icône d'écran."),
-                    alertButton: champLigne('Alertes, bouton', "En haut de la page, après les événements et quand il n'y en a aucun. Il ouvre le formulaire d'alerte."),
+                    alertButton: champLigne('Alertes, bouton', "Dans le bloc vert du bas, ou sous le message quand aucun événement n'est prévu. Il ouvre le formulaire d'alerte."),
                     alertTitle: champLigne('Alertes, titre', 'En haut du formulaire, et dans le bloc vert en bas de la page.'),
                     alertBody: champMultiligne('Alertes, texte', 'Sous ce titre.'),
                     alertFirstName: champLigne('Alertes, champ prénom'),
