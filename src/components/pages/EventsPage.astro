@@ -6,6 +6,7 @@ import RichText from "../RichText.astro";
 import eventsData from "../../content/events.json";
 import cacheData from "../../content/events-cache.json";
 import { plainText } from "../../i18n/richText";
+import { LANGUES, estCodeLangue } from "../../i18n/languages";
 import { t } from "../../i18n/ui";
 
 interface Props {
@@ -29,7 +30,7 @@ type Manual = {
   description?: string | null;
   image?: string | null;
 };
-type EventEntry = { externalUrl: string; published: boolean; manual?: Manual };
+type EventEntry = { externalUrl: string; published: boolean; language?: string; manual?: Manual };
 type CacheEntry = {
   name?: string | null;
   startDate?: string | null;
@@ -74,6 +75,7 @@ const events = allEvents
     const m = e.manual ?? {};
     return {
       externalUrl: e.externalUrl,
+      langue: estCodeLangue(e.language) ? LANGUES[e.language] : null,
       name: m.name || lu.name,
       startDate: parisVersIso(m.startDate) ?? lu.startDate,
       endDate: parisVersIso(m.endDate) ?? lu.endDate,
@@ -162,6 +164,14 @@ function getSource(url: string): string {
 
                 <!-- Image -->
                 <div class="relative h-48 overflow-hidden bg-[#f0f4f8]">
+                  {event.langue && (
+                    <img
+                      src={event.langue.flag}
+                      alt={event.langue.name}
+                      title={event.langue.name}
+                      class="absolute top-3 left-3 z-10 w-8 h-[22px] object-cover rounded-[3px] shadow-md ring-1 ring-black/10"
+                    />
+                  )}
                   {event.image ? (
                     <img
                       src={event.image}
@@ -208,11 +218,11 @@ function getSource(url: string): string {
 
                   <!-- Title + description -->
                   <div class="flex flex-col gap-1.5">
-                    <h2 class="text-[15px] font-semibold text-gray-900 leading-snug line-clamp-2">
+                    <h2 lang={event.langue?.code} class="text-[15px] font-semibold text-gray-900 leading-snug line-clamp-2">
                       {event.name ?? event.externalUrl}
                     </h2>
                     {event.description && (
-                      <p class="text-[13px] text-gray-500 leading-relaxed line-clamp-2">
+                      <p lang={event.langue?.code} class="text-[13px] text-gray-500 leading-relaxed line-clamp-2">
                         {event.description}
                       </p>
                     )}

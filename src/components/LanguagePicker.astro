@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { LANGUES } from '../i18n/languages';
 
 const currentLocale = Astro.currentLocale || 'fr';
 
@@ -7,11 +8,7 @@ const currentLocale = Astro.currentLocale || 'fr';
 const rawPath = Astro.url.pathname;
 const strippedPath = rawPath.replace(/^\/(en|es)(\/|$)/, '/') || '/';
 
-const languages = {
-  fr: { code: 'fr', flag: 'https://flagcdn.com/w40/fr.png', label: 'FR', name: 'Français' },
-  en: { code: 'en', flag: 'https://flagcdn.com/w40/us.png', label: 'EN', name: 'English (US)' },
-  es: { code: 'es', flag: 'https://flagcdn.com/w40/es.png', label: 'ES', name: 'Español' },
-};
+const languages: Record<string, (typeof LANGUES)[keyof typeof LANGUES]> = LANGUES;
 ---
 
 <div class="relative z-50 lang-picker-component">

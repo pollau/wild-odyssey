@@ -346,6 +346,19 @@ export default config({
                     fields.object({
                         externalUrl: fields.url({ label: "🔗 Lien de l'événement (Eventbrite, BilletWeb, Meetup, HelloAsso…)" }),
                         published:   fields.checkbox({ label: '✅ Publié sur le site', defaultValue: false }),
+                        // Les plateformes n'indiquent pas la langue de l'evenement
+                        // (rien dans le JSON-LD de BilletWeb) : elle est choisie ici.
+                        language: fields.select({
+                            label: "🏳️ Langue de l'événement",
+                            description: "Le drapeau affiché sur la fiche de l'événement.",
+                            options: [
+                                { label: 'Non précisée, pas de drapeau', value: 'none' },
+                                { label: 'Français', value: 'fr' },
+                                { label: 'Anglais', value: 'en' },
+                                { label: 'Espagnol', value: 'es' },
+                            ],
+                            defaultValue: 'none',
+                        }),
                         // Certaines plateformes (HelloAsso) refusent que le site lise
                         // l'evenement : ces champs prennent alors le relais. Ils
                         // servent aussi a corriger une info mal lue.

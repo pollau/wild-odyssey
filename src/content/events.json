@@ -2,11 +2,13 @@
   "list": [
     {
       "externalUrl": "https://www.billetweb.fr/la-odisea-azul-navegar-comprender-y-cuidar-el-mar-que-compartimos",
-      "published": true
+      "published": true,
+      "language": "es"
     },
     {
       "externalUrl": "https://www.helloasso.com/beta/associations/ca-commence-par-moi/evenements/voyage-en-2030-glorieuses-en-ligne-29-12-2026-a-13h",
-      "published": true
+      "published": true,
+      "language": "fr"
     }
   ]
 }
